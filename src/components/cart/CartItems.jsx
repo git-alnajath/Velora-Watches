@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import "./Cart.css";
+import { addOrder } from "../../utils/orders";
 
 const readCart = () => JSON.parse(localStorage.getItem("cart")) || [];
 
@@ -48,7 +49,18 @@ export default function CartItems() {
       window.alert("Your cart is empty!");
       return;
     }
-    window.alert(`Thank you! Total: ${fmt(total)}`);
+    addOrder({
+      customer: localStorage.getItem("loggedInUser") || "Guest",
+      payment: "Cash on Delivery",
+      address: "Address to be confirmed by phone",
+      items: cart.map((item) => ({
+        name: item.description || item.name,
+        qty: item.quantity,
+        price: Number(item.price) || 0,
+      })),
+      total,
+    });
+    window.alert(`Thank you! Order placed. Total: ${fmt(total)}`);
     persist([]);
   };
 

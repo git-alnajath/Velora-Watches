@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense, lazy } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import Auth from "./components/auth/Auth";
@@ -13,6 +13,35 @@ import SmartWatches from "./pages/SmartWatches";
 import Men from "./pages/Men";
 import Women from "./pages/Women";
 import PremiumWatches from "./pages/PremiumWatches";
+
+// Admin console is code-split so the storefront bundle stays light.
+const AdminGate = lazy(() => import("./admin/AdminGate"));
+const AdminLayout = lazy(() => import("./admin/AdminLayout"));
+const Dashboard = lazy(() => import("./admin/Dashboard"));
+const AdminProducts = lazy(() => import("./admin/Products"));
+const AdminOrders = lazy(() => import("./admin/Orders"));
+const AdminCustomers = lazy(() => import("./admin/Customers"));
+const AdminSettings = lazy(() => import("./admin/Settings"));
+
+function AdminLoading() {
+  return (
+    <div
+      style={{
+        minHeight: "100vh",
+        display: "grid",
+        placeItems: "center",
+        background: "#141414",
+        color: "#e8c97a",
+        fontFamily: "'Playfair Display', Georgia, serif",
+        letterSpacing: "0.18em",
+        fontSize: 14,
+        textTransform: "uppercase",
+      }}
+    >
+      Loading Velora Admin…
+    </div>
+  );
+}
 
 export default function App() {
   return (
@@ -30,6 +59,26 @@ export default function App() {
         <Route path="/Men" element={<Men />} />
         <Route path="/Women" element={<Women />} />
         <Route path="/PremiumWatches" element={<PremiumWatches />} />
+
+        {/* Admin console — frontend only, data persisted in localStorage */}
+        <Route
+          path="/admin"
+          element={
+            <Suspense fallback={<AdminLoading />}>
+              <AdminGate />
+            </Suspense>
+          }
+        >
+          <Route element={<AdminLayout />}>
+            <Route index element={<Navigate to="dashboard" replace />} />
+            <Route path="dashboard" element={<Dashboard />} />
+            <Route path="products" element={<AdminProducts />} />
+            <Route path="orders" element={<AdminOrders />} />
+            <Route path="customers" element={<AdminCustomers />} />
+            <Route path="settings" element={<AdminSettings />} />
+          </Route>
+        </Route>
+
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

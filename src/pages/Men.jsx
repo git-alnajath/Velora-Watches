@@ -5,6 +5,7 @@ import Footer from "../components/layout/Footer";
 import ProductCard from "../components/product/ProductCard";
 import menWatches from "../data/menWatches";
 import themes from "../themes";
+import { applyProductOverrides } from "../utils/productOverrides";
 
 export default function Men() {
   return (
@@ -12,7 +13,7 @@ export default function Men() {
       <Navbar />
       <CategoriesMenu />
       <ProductCard
-        data={menWatches.map((w, i) => ({ ...w, id: `men-${i}` }))}
+        data={applyProductOverrides("men", menWatches).map((w, i) => ({ ...w, id: `men-${i}` }))}
         theme={themes.men}
       />
       <Footer />

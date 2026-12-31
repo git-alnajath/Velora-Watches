@@ -6,6 +6,7 @@ import ProductCard from "../components/product/ProductCard";
 import PromoPair from "../components/sections/PromoPair";
 import saleWatches from "../data/saleWatches";
 import themes from "../themes";
+import { applyProductOverrides } from "../utils/productOverrides";
 import saleAutomatic from "../assets/images/banners/sale-automatic.jpg";
 import saleAura from "../assets/images/banners/sale-aura.jpg";
 
@@ -21,7 +22,7 @@ export default function Sales() {
       <CategoriesMenu />
       <PromoPair items={promos} />
       <ProductCard
-        data={saleWatches.map((w, i) => ({ ...w, id: `sale-${i}` }))}
+        data={applyProductOverrides("sale", saleWatches).map((w, i) => ({ ...w, id: `sale-${i}` }))}
         theme={themes.sale}
       />
       <Footer />

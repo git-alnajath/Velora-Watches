@@ -6,6 +6,7 @@ import ProductCard from "../components/product/ProductCard";
 import ImageCarousel from "../components/sections/ImageCarousel";
 import smartWatches from "../data/smartWatches";
 import themes from "../themes";
+import { applyProductOverrides } from "../utils/productOverrides";
 import smart1 from "../assets/images/banners/smart-watch-1.jpg";
 import smart2 from "../assets/images/banners/smart-watch-2.jpg";
 
@@ -21,7 +22,7 @@ export default function SmartWatches() {
       <CategoriesMenu />
       <ImageCarousel images={slides} label="Velora Smart Watches" />
       <ProductCard
-        data={smartWatches.map((w, i) => ({ ...w, id: `smart-${i}` }))}
+        data={applyProductOverrides("smart", smartWatches).map((w, i) => ({ ...w, id: `smart-${i}` }))}
         theme={themes.smartWatches}
       />
       <Footer />

@@ -21,6 +21,7 @@ All product illustrations and category banners are original VELORA artwork gener
 - Cart with quantity controls and order summary
 - Wishlist page
 - Login / Register screen
+- Dedicated Admin panel (`/admin`) with dashboard, products, orders, customers and settings
 - Responsive layout
 
 ## Project structure
@@ -40,12 +41,46 @@ src/
     wishlist/              WishlistItems
     auth/                  Auth
     sections/              PageHero, OfferCarousel, ImageCarousel, PromoPair
+  admin/                   Admin console (code-split, own layout & styles)
+    AdminGate.jsx          admin login + session guard
+    AdminLayout.jsx        sidebar, topbar, sign out
+    Dashboard.jsx          KPIs, collection & price charts, recent orders
+    Products.jsx           catalogue table, add/edit/hide/delete, image upload
+    Orders.jsx             order list, status pipeline, order detail modal
+    Customers.jsx          customers, spend tiers, registered accounts
+    Settings.jsx           store info, admin credentials, reset demo data
+    adminStore.js          demo data helpers (swap for API calls later)
+    admin.css              scoped `.adm-*` styles
   data/                    product data per collection
   pages/                   one component per route
+  utils/
+    productOverrides.js    admin edits/custom products applied on storefront
+    orders.js              order store shared by checkout & admin
   themes.js                per-category colour themes
   index.css                global tokens and base styles
-  App.jsx                  routes
+  App.jsx                  routes (storefront + lazy-loaded /admin)
 ```
+
+## Admin panel (frontend-only demo)
+
+Open **`http://localhost:5173/Velora-Watches/admin`** (it is also linked as *Admin* in the
+footer). Demo credentials: **`admin` / `velora123`** — change them in Settings.
+
+- **Dashboard** — revenue, catalogue value, live products, customers, cart/wishlist stats,
+  collection split, price distribution and recent orders.
+- **Products** — search/filter/paginate the 382-product catalogue, add custom products
+  (upload an image or paste a URL), edit name/price/badge/description, hide/restore or delete.
+  Edits are applied to the storefront immediately via `applyProductOverrides()`.
+- **Orders** — sample orders plus real orders placed from the Cart checkout; open an order
+  to view items/address and update its status.
+- **Customers** — order history, spend tiers (VIP / Loyal / Active / New) and accounts
+  registered on the storefront.
+- **Settings** — store details, admin username/password and a *Reset demo data* action.
+
+> Everything is stored in this browser's `localStorage` — there is no backend yet and the
+> login is a demo check, not real security. When the backend is ready, replace the helpers in
+> `src/admin/adminStore.js`, `src/utils/orders.js` and `src/utils/productOverrides.js` with
+> API calls; the UI stays the same.
 
 ## Run locally
 

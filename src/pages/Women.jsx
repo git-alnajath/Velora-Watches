@@ -6,6 +6,7 @@ import ProductCard from "../components/product/ProductCard";
 import PageHero from "../components/sections/PageHero";
 import womenWatches from "../data/womenWatches";
 import themes from "../themes";
+import { applyProductOverrides } from "../utils/productOverrides";
 import heroWomen from "../assets/images/banners/hero-women.jpg";
 
 export default function Women() {
@@ -20,7 +21,7 @@ export default function Women() {
         background={heroWomen}
       />
       <ProductCard
-        data={womenWatches.map((w, i) => ({ ...w, id: `women-${i}` }))}
+        data={applyProductOverrides("women", womenWatches).map((w, i) => ({ ...w, id: `women-${i}` }))}
         theme={themes.women}
       />
       <Footer />

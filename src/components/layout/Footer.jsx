@@ -151,6 +151,7 @@ const Footer = () => {
             <Link to="/">Terms &amp; Conditions</Link>
             <Link to="/">Privacy Policy</Link>
             <Link to="/">Warranty Policy</Link>
+            <Link to="/admin">Admin</Link>
           </div>
         </div>
       </div>

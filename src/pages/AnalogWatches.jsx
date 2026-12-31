@@ -5,6 +5,7 @@ import Footer from "../components/layout/Footer";
 import ProductCard from "../components/product/ProductCard";
 import analogWatches from "../data/analogWatches";
 import themes from "../themes";
+import { applyProductOverrides } from "../utils/productOverrides";
 
 export default function AnalogWatches() {
   return (
@@ -12,7 +13,7 @@ export default function AnalogWatches() {
       <Navbar />
       <CategoriesMenu />
       <ProductCard
-        data={analogWatches.map((w, i) => ({ ...w, id: `analog-${i}` }))}
+        data={applyProductOverrides("analog", analogWatches).map((w, i) => ({ ...w, id: `analog-${i}` }))}
         theme={themes.analogWatches}
       />
       <Footer />
