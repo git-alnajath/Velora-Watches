@@ -1,26 +1,30 @@
 import React from "react";
-import Navbar from "../components/navbar"; // Navbar import
-import CategoriesMenu from "../components/categories-menu";
-import SalesBanner from "../components/Sales/SalesBanner";
-import Hero from "../components/Sales/Hero";
-import ProductCard from "../components/ProductCard";
-import Footer from "../components/footer";
+import Navbar from "../components/layout/Navbar";
+import CategoriesMenu from "../components/layout/CategoriesMenu";
+import Footer from "../components/layout/Footer";
+import ProductCard from "../components/product/ProductCard";
+import PromoPair from "../components/sections/PromoPair";
 import saleWatches from "../data/saleWatches";
 import themes from "../themes";
+import saleAutomatic from "../assets/images/banners/sale-automatic.jpg";
+import saleAura from "../assets/images/banners/sale-aura.jpg";
+
+const promos = [
+  { img: saleAutomatic, alt: "Velora Automatic — Style goes deeper", to: "/AnalogWatches" },
+  { img: saleAura, alt: "Aura by Velora — Evening Edit", to: "/Women" },
+];
 
 export default function Sales() {
   return (
     <>
-      <Navbar /> {/* Navbar render */}
-      <CategoriesMenu /> {/* Catogories Menu */}
-      <SalesBanner /> {/* Sales Banner */}
-      {/* <Hero />  */}
+      <Navbar />
+      <CategoriesMenu />
+      <PromoPair items={promos} />
       <ProductCard
         data={saleWatches.map((w, i) => ({ ...w, id: `sale-${i}` }))}
         theme={themes.sale}
       />
-      {/* ProductCard */}
-      <Footer /> {/* Footer */}
+      <Footer />
     </>
   );
 }

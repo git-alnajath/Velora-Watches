@@ -1,14 +1,16 @@
 import React from "react";
-import Navbar from "../components/navbar"; // Navbar import
-import CartItems from "../components/Cart/CartItems";
-import Footer from "../components/footer";
+import Navbar from "../components/layout/Navbar";
+import CategoriesMenu from "../components/layout/CategoriesMenu";
+import Footer from "../components/layout/Footer";
+import CartItems from "../components/cart/CartItems";
 
 export default function Cart() {
   return (
     <>
-      <Navbar /> {/* Navbar render */}
-      <CartItems /> {/* Cart Items */}
-      <Footer /> {/* Footer */}
+      <Navbar />
+      <CategoriesMenu />
+      <CartItems />
+      <Footer />
     </>
   );
 }

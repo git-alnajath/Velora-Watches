@@ -1,26 +1,24 @@
 import React from "react";
-import Navbar from "../components/navbar"; // Navbar import
-import CategoriesMenu from "../components/categories-menu";
-import Banner from "../components/PremiumWatches/preBanner";
-import Hero from "../components/PremiumWatches/Hero";
-import ProductCard from "../components/ProductCard";
-import Footer from "../components/footer";
+import Navbar from "../components/layout/Navbar";
+import CategoriesMenu from "../components/layout/CategoriesMenu";
+import Footer from "../components/layout/Footer";
+import ProductCard from "../components/product/ProductCard";
+import OfferCarousel from "../components/sections/OfferCarousel";
 import premiumWatches from "../data/premiumWatches";
 import themes from "../themes";
+import banner from "../assets/images/banners/premium.jpg";
 
 export default function PremiumWatches() {
   return (
     <>
-      <Navbar /> {/* Navbar render */}
-      <CategoriesMenu /> {/* Catogories Menu */}
-      <Banner />
-      {/* <Hero />  */}
+      <Navbar />
+      <CategoriesMenu />
+      <OfferCarousel image={banner} alt="Velora Premium Sale" code="HELLO10" />
       <ProductCard
         data={premiumWatches.map((w, i) => ({ ...w, id: `premium-${i}` }))}
         theme={themes.premiumWatches}
       />
-      {/* ProductCard */}
-      <Footer /> {/* Footer */}
+      <Footer />
     </>
   );
 }

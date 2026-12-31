@@ -1,169 +1,155 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import "./Cart-Items.css";
+import "./Cart.css";
+
+const readCart = () => JSON.parse(localStorage.getItem("cart")) || [];
 
 export default function CartItems() {
-  const [cart, setCart] = useState(() => {
-    return JSON.parse(localStorage.getItem("cart")) || [];
-  });
+  const [cart, setCart] = useState(readCart);
 
-  // 🔄 Listen for cart updates (from ProductGrid/Navbar)
   useEffect(() => {
-    const loadCart = () => {
-      const savedCart = JSON.parse(localStorage.getItem("cart")) || [];
-      setCart(savedCart);
-    };
-
-    loadCart();
+    const loadCart = () => setCart(readCart());
     window.addEventListener("cartUpdated", loadCart);
-    return () => window.removeEventListener("cartUpdated", loadCart);
+    window.addEventListener("storage", loadCart);
+    return () => {
+      window.removeEventListener("cartUpdated", loadCart);
+      window.removeEventListener("storage", loadCart);
+    };
   }, []);
 
-  // 💾 Save to localStorage whenever cart changes
-  useEffect(() => {
-    localStorage.setItem("cart", JSON.stringify(cart));
-  }, [cart]);
-
-  // ➕➖ Update quantity
-  const updateQuantity = (id, change) => {
-    setCart((prev) => {
-      const updatedCart = prev
-        .map((item) =>
-          item.id === id
-            ? { ...item, quantity: Math.max(1, item.quantity + change) }
-            : item
-        )
-        .filter((item) => item.quantity > 0);
-
-      localStorage.setItem("cart", JSON.stringify(updatedCart));
-      window.dispatchEvent(new Event("cartUpdated"));
-      return updatedCart;
-    });
-  };
-
-  // ❌ Remove item
-  const removeFromCart = (id) => {
-    const updatedCart = cart.filter((item) => item.id !== id);
+  const persist = (updatedCart) => {
     setCart(updatedCart);
     localStorage.setItem("cart", JSON.stringify(updatedCart));
     window.dispatchEvent(new Event("cartUpdated"));
   };
 
-  // ✅ Checkout
-  const handleCheckout = () => {
-    if (cart.length === 0) return alert("Your cart is empty!");
-    const subtotal = cart.reduce(
-      (sum, item) => sum + item.price * item.quantity,
-      0
-    );
-    const tax = subtotal * 0.06;
-    const total = subtotal + tax;
-
-    alert(`Thank you! Total: ₹${total.toLocaleString("en-IN")}`);
-
-    setCart([]); // clear cart
-    localStorage.setItem("cart", JSON.stringify([])); // reset to empty array
-    window.dispatchEvent(new Event("cartUpdated"));
+  const updateQuantity = (id, change) => {
+    const updated = cart
+      .map((item) =>
+        item.id === id
+          ? { ...item, quantity: Math.max(1, item.quantity + change) }
+          : item
+      )
+      .filter((item) => item.quantity > 0);
+    persist(updated);
   };
 
-  // 🧮 Totals
-  const subtotal = cart.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0
-  );
+  const removeFromCart = (id) => {
+    persist(cart.filter((item) => item.id !== id));
+  };
+
+  const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const tax = subtotal * 0.06;
   const total = subtotal + tax;
+  const fmt = (value) => `₹${Math.round(value).toLocaleString("en-IN")}`;
+
+  const handleCheckout = () => {
+    if (cart.length === 0) {
+      window.alert("Your cart is empty!");
+      return;
+    }
+    window.alert(`Thank you! Total: ${fmt(total)}`);
+    persist([]);
+  };
 
   return (
-    <div className="container">
-      <div className="breadcrumb">
-        <Link to="/">Home</Link> &gt; <Link to="/Men">Products</Link> &gt; Your
-        Cart
-      </div>
+    <main className="cart-page">
+      <div className="container">
+        <nav className="breadcrumb" aria-label="Breadcrumb">
+          <Link to="/">Home</Link>
+          <span>/</span>
+          <Link to="/Men">Products</Link>
+          <span>/</span>
+          <span className="current">Your Cart</span>
+        </nav>
 
-      <h1 className="page-title">Your Shopping Cart</h1>
+        <h1 className="page-title">Your Shopping Cart</h1>
 
-      <div className="cart-layout">
-        {/* Cart Items */}
-        <div className="cart-items">
-          {cart.length === 0 ? (
-            <div className="empty-cart">
-              <i className="fas fa-shopping-cart"></i>
-              <h3>Your cart is empty</h3>
-              <Link to="/" className="shop-now-btn">
-                Shop Now
-              </Link>
-            </div>
-          ) : (
-            cart.map((item) => {
-              const itemTotal = item.price * item.quantity;
-              return (
+        <div className="cart-layout">
+          <div className="cart-items">
+            {cart.length === 0 ? (
+              <div className="empty-cart">
+                <i className="fas fa-shopping-cart" aria-hidden="true"></i>
+                <h3>Your cart is empty</h3>
+                <p>Explore the collection and add a watch you love.</p>
+                <Link to="/" className="shop-now-btn">
+                  Shop Now
+                </Link>
+              </div>
+            ) : (
+              cart.map((item) => (
                 <div key={item.id} className="cart-item">
                   <div className="cart-item-image">
                     <img src={item.image} alt={item.name} />
                   </div>
                   <div className="cart-item-details">
+                    <span className="cart-item-brand">{item.brand}</span>
                     <h3 className="cart-item-title">{item.name}</h3>
+                    <p className="cart-item-desc">{item.description}</p>
                     <div className="cart-item-price">
-                      ₹{itemTotal.toLocaleString("en-IN")}
+                      {fmt(item.price * item.quantity)}
                     </div>
                     <div className="cart-item-actions">
                       <div className="quantity-controls">
                         <button
-                          className="quantity-btn decrease-q"
+                          type="button"
+                          className="quantity-btn"
                           onClick={() => updateQuantity(item.id, -1)}
+                          aria-label="Decrease quantity"
                         >
-                          -
+                          −
                         </button>
-                        <span>{item.quantity}</span>
+                        <span className="quantity-value">{item.quantity}</span>
                         <button
-                          className="quantity-btn increase-q"
+                          type="button"
+                          className="quantity-btn"
                           onClick={() => updateQuantity(item.id, 1)}
+                          aria-label="Increase quantity"
                         >
                           +
                         </button>
                       </div>
                       <button
+                        type="button"
                         className="remove-btn"
                         onClick={() => removeFromCart(item.id)}
                       >
-                        <i className="fas fa-trash"></i> Remove
+                        <i className="fas fa-trash" aria-hidden="true"></i> Remove
                       </button>
                     </div>
                   </div>
                 </div>
-              );
-            })
-          )}
-        </div>
+              ))
+            )}
+          </div>
 
-        {/* Cart Summary */}
-        <div className="cart-summary">
-          <h2 className="summary-title">Order Summary</h2>
-          <div className="summary-row">
-            <span>Subtotal</span>
-            <span>₹{subtotal.toLocaleString("en-IN")}</span>
-          </div>
-          <div className="summary-row">
-            <span>Shipping</span>
-            <span>FREE</span>
-          </div>
-          <div className="summary-row">
-            <span>Tax</span>
-            <span>₹{tax.toLocaleString("en-IN")}</span>
-          </div>
-          <div className="summary-total">
-            <span>Total</span>
-            <span>₹{total.toLocaleString("en-IN")}</span>
-          </div>
-          <button className="checkout-btn" onClick={handleCheckout}>
-            Proceed to Checkout
-          </button>
-          <Link to="/Home" className="continue-shopping">
-            Continue Shopping
-          </Link>
+          <aside className="cart-summary">
+            <h2 className="summary-title">Order Summary</h2>
+            <div className="summary-row">
+              <span>Subtotal</span>
+              <span>{fmt(subtotal)}</span>
+            </div>
+            <div className="summary-row">
+              <span>Shipping</span>
+              <span className="free">FREE</span>
+            </div>
+            <div className="summary-row">
+              <span>Tax (6%)</span>
+              <span>{fmt(tax)}</span>
+            </div>
+            <div className="summary-total">
+              <span>Total</span>
+              <span>{fmt(total)}</span>
+            </div>
+            <button type="button" className="checkout-btn" onClick={handleCheckout}>
+              Proceed to Checkout
+            </button>
+            <Link to="/" className="continue-shopping">
+              Continue Shopping
+            </Link>
+          </aside>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

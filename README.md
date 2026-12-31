@@ -1,12 +1,79 @@
-# React + Vite
+# VELORA — Watch Store (React + Vite)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A modern watch-store front end built with **React 19**, **Vite 7** and **React Router**.
 
-Currently, two official plugins are available:
+## Brand
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+**VELORA** — *Timeless by Design.*
 
-## Expanding the ESLint configuration
+- Logo: `src/assets/images/brand/velora-logo.svg`
+- Favicon: `public/velora.svg`
+- Brand colours: deep charcoal `#141414` + champagne gold `#c9a24b`
+- Typography: Playfair Display (headings), Poppins (body), Dancing Script (Evening Edit accent)
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+All product illustrations and category banners are original VELORA artwork generated in-house.
+
+## Features
+
+- Home page with hero carousel, split hero, promo tiles
+- Collection pages: Men, Women, Analog, Smart, Premium, New Arrivals, Sale, Bestsellers
+- Product cards with cart & wishlist (stored in `localStorage`)
+- Cart with quantity controls and order summary
+- Wishlist page
+- Login / Register screen
+- Responsive layout
+
+## Project structure
+
+```
+src/
+  assets/images/
+    brand/                 logo
+    banners/               hero, category and promo banners
+    products/              generated product illustrations
+      analog/ bestsellers/ men/ new-arrivals/ premium/ sale/ smart/ women/
+  components/
+    layout/                Navbar, CategoriesMenu, Footer
+    home/                  BannerCarousel, Hero, PromoTiles
+    product/               ProductCard
+    cart/                  CartItems
+    wishlist/              WishlistItems
+    auth/                  Auth
+    sections/              PageHero, OfferCarousel, ImageCarousel, PromoPair
+  data/                    product data per collection
+  pages/                   one component per route
+  themes.js                per-category colour themes
+  index.css                global tokens and base styles
+  App.jsx                  routes
+```
+
+## Run locally
+
+```bash
+npm install
+npm run dev
+```
+
+Then open:
+
+```
+http://localhost:5173/Velora-Watches/
+```
+
+> The app uses `base: '/Velora-Watches/'` in `vite.config.js` and
+> `basename="/Velora-Watches"` in `src/App.jsx`, so it must be opened under the
+> `/Velora-Watches/` path (not at the root URL).
+
+## Build
+
+```bash
+npm run build
+npm run preview
+```
+
+## Tech stack
+
+- React 19 + Vite 7
+- React Router DOM 7
+- Swiper (home hero carousel)
+- React Icons + Font Awesome

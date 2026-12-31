@@ -1,30 +1,33 @@
 import React from "react";
 import { Link } from "react-router-dom";
-
-import "./HeroHome.css";
-// import heroPic from "../../assets/Images/hero-pic.jpg";
-// import heroPic from "../../assets/Images/hero-pic.jpeg";
-import hero_pic from "../../assets/Images/Hero-Page/hero-pic.jpeg";
-// import hero_pic1 from "../../assets/Images/Watches/contact-watch-png.png";
+import "./Hero.css";
+import heroPic from "../../assets/images/banners/hero-portrait.jpg";
 
 export default function Hero() {
   return (
-    <section className="hero">
-      <img src={hero_pic} alt="HP-pic" />
-      <aside>
-        <div id="hP-info">
-          <h1>CRAFTED FOR TIME, DESIGNED FOR YOU</h1>
-          <div id="buttons">
-            <Link to="/Men" className="btn btn1">
+    <section className="home-hero">
+      <div className="home-hero-inner">
+        <div className="home-hero-media">
+          <img src={heroPic} alt="Velora automatic watch" />
+        </div>
+        <div className="home-hero-copy">
+          <span className="home-hero-eyebrow">Velora · Timeless by Design</span>
+          <h1>Crafted for time, designed for you</h1>
+          <p>
+            Precision movements, considered details and a finish that speaks
+            quietly. Discover the VELORA collection of analog, smart and
+            premium watches.
+          </p>
+          <div className="home-hero-actions">
+            <Link to="/Men" className="hero-btn hero-btn-primary">
               Explore for Men
             </Link>
-            <Link to="/Women" className="btn btn2">
+            <Link to="/Women" className="hero-btn hero-btn-ghost">
               Explore for Women
             </Link>
-            {/* <button className="btn btn2">Explore for Women</button> */}
           </div>
         </div>
-      </aside>
+      </div>
     </section>
   );
 }

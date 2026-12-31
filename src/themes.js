@@ -1,108 +1,116 @@
-// themes.js
+// VELORA — per-category colour themes (charcoal + gold brand base)
 const themes = {
   men: {
-    bg: "#f7f7f7", // platinum light bg
-    cardBg: "#ffffff", // clean white card
-    badgeBg: "#800020", // wine red badge
-    badgeColor: "white",
-    btn: "#800020", // wine red button
-    btnText: "white",
-    hover: "#a52a2a", // slightly warmer brown-red hover
-    wishlistBtn: "#f0f0f0",
-    wishlistText: "#800020",
-    wishlistHover: "#e0d6d6",
+    bg: "#f7f6f3",
+    cardBg: "#ffffff",
+    badgeBg: "#141414",
+    badgeColor: "#ffffff",
+    btn: "#141414",
+    btnText: "#ffffff",
+    hover: "#c9a24b",
+    wishlistBtn: "#f1efe9",
+    wishlistText: "#141414",
+    wishlistHover: "#e5e0d5",
+    cartActive: "#1f7a4d",
+    cartActiveText: "#ffffff",
   },
   women: {
-    bg: "#fff0f6",
+    bg: "#fdf5f6",
     cardBg: "#ffffff",
-    badgeBg: "#e83e8c",
-    badgeColor: "white",
-    btn: "#e83e8c",
-    btnText: "white",
-    hover: "#d63384",
-    wishlistBtn: "#fce4ec",
-    wishlistText: "#ad1457",
-    wishlistHover: "#f8bbd0",
-    cartActive: "#28a745", // green when added
+    badgeBg: "#b06a7a",
+    badgeColor: "#ffffff",
+    btn: "#b06a7a",
+    btnText: "#ffffff",
+    hover: "#8f4f5e",
+    wishlistBtn: "#f9e9ec",
+    wishlistText: "#8f4f5e",
+    wishlistHover: "#f2d5db",
+    cartActive: "#1f7a4d",
     cartActiveText: "#ffffff",
   },
   sale: {
-    bg: "#faf9f6", // warm ivory
-    cardBg: "#ffffff", // clean white card
-    badgeBg: "#6b8e23", // olive badge
-    badgeColor: "white",
-    btn: "#cd7f32", // bronze button
-    btnText: "white",
-    hover: "#a0522d", // saddle brown hover
-    wishlistBtn: "#f4f1eb",
-    wishlistText: "#6b8e23",
-    wishlistHover: "#e1d8c9",
+    bg: "#faf7f2",
+    cardBg: "#ffffff",
+    badgeBg: "#a8552e",
+    badgeColor: "#ffffff",
+    btn: "#a8552e",
+    btnText: "#ffffff",
+    hover: "#833f1f",
+    wishlistBtn: "#f5ece4",
+    wishlistText: "#833f1f",
+    wishlistHover: "#ecd9c8",
+    cartActive: "#1f7a4d",
+    cartActiveText: "#ffffff",
   },
-
-  // 🔥 New Categories
   bestsellars: {
-    bg: "#fefefe", // crisp clean bg
+    bg: "#faf8f3",
     cardBg: "#ffffff",
-    badgeBg: "#ff8c00", // dark orange badge
-    badgeColor: "white",
-    btn: "#ff8c00",
-    btnText: "white",
-    hover: "#e07b00", // slightly darker orange
-    wishlistBtn: "#fff4e6",
-    wishlistText: "#ff8c00",
-    wishlistHover: "#ffe0b3",
+    badgeBg: "#b8862f",
+    badgeColor: "#ffffff",
+    btn: "#b8862f",
+    btnText: "#ffffff",
+    hover: "#8a6424",
+    wishlistBtn: "#f7f0e2",
+    wishlistText: "#8a6424",
+    wishlistHover: "#efe2c6",
+    cartActive: "#1f7a4d",
+    cartActiveText: "#ffffff",
   },
-
   smartWatches: {
-    bg: "#f4f9ff", // techy light blue bg
+    bg: "#f3f7fb",
     cardBg: "#ffffff",
-    badgeBg: "#007bff", // bright blue badge
-    badgeColor: "white",
-    btn: "#007bff",
-    btnText: "white",
-    hover: "#0056b3", // deep blue hover
-    wishlistBtn: "#e6f2ff",
-    wishlistText: "#0056b3",
-    wishlistHover: "#cce5ff",
+    badgeBg: "#2f5d8a",
+    badgeColor: "#ffffff",
+    btn: "#2f5d8a",
+    btnText: "#ffffff",
+    hover: "#203f5e",
+    wishlistBtn: "#e8f0f8",
+    wishlistText: "#203f5e",
+    wishlistHover: "#d3e2f1",
+    cartActive: "#1f7a4d",
+    cartActiveText: "#ffffff",
   },
-
   premiumWatches: {
-    bg: "#f5fff7", // sporty fresh green bg
+    bg: "#f3f8f6",
     cardBg: "#ffffff",
-    badgeBg: "#28a745", // green badge
-    badgeColor: "white",
-    btn: "#28a745",
-    btnText: "white",
-    hover: "#1e7e34", // darker green
-    wishlistBtn: "#e6f9eb",
-    wishlistText: "#1e7e34",
-    wishlistHover: "#ccefd6",
+    badgeBg: "#1f6b58",
+    badgeColor: "#ffffff",
+    btn: "#1f6b58",
+    btnText: "#ffffff",
+    hover: "#154a3c",
+    wishlistBtn: "#e6f2ee",
+    wishlistText: "#154a3c",
+    wishlistHover: "#cfe6de",
+    cartActive: "#1f7a4d",
+    cartActiveText: "#ffffff",
   },
-
   analogWatches: {
-    bg: "#fcf9f4", // classic cream bg
+    bg: "#faf6f0",
     cardBg: "#ffffff",
-    badgeBg: "#8b4513", // saddle brown badge
-    badgeColor: "white",
-    btn: "#8b4513",
-    btnText: "white",
-    hover: "#5c2e0f", // darker brown
-    wishlistBtn: "#f5ece3",
-    wishlistText: "#8b4513",
-    wishlistHover: "#ead8c7",
+    badgeBg: "#6b4a2f",
+    badgeColor: "#ffffff",
+    btn: "#6b4a2f",
+    btnText: "#ffffff",
+    hover: "#4a3220",
+    wishlistBtn: "#f3ebe2",
+    wishlistText: "#4a3220",
+    wishlistHover: "#e7d8c7",
+    cartActive: "#1f7a4d",
+    cartActiveText: "#ffffff",
   },
-
   newArrivals: {
-    bg: "#f9f0ff", // soft lavender bg
+    bg: "#f8f5fc",
     cardBg: "#ffffff",
-    badgeBg: "#6f42c1", // purple badge
-    badgeColor: "white",
-    btn: "#6f42c1",
-    btnText: "white",
-    hover: "#4b2e91", // deep purple hover
-    wishlistBtn: "#f3e6ff",
-    wishlistText: "#6f42c1",
-    wishlistHover: "#e0ccff",
+    badgeBg: "#5b3e8e",
+    badgeColor: "#ffffff",
+    btn: "#5b3e8e",
+    btnText: "#ffffff",
+    hover: "#412a6b",
+    wishlistBtn: "#efe8f8",
+    wishlistText: "#412a6b",
+    wishlistHover: "#dfd2f1",
+    cartActive: "#1f7a4d",
+    cartActiveText: "#ffffff",
   },
 };
 

@@ -1,24 +1,29 @@
 import React from "react";
-import Navbar from "../components/navbar";
-import CategoriesMenu from "../components/categories-menu";
-import Hero from "../components/Women/Hero";
-import ProductCard from "../components/ProductCard";
-import Footer from "../components/footer";
+import Navbar from "../components/layout/Navbar";
+import CategoriesMenu from "../components/layout/CategoriesMenu";
+import Footer from "../components/layout/Footer";
+import ProductCard from "../components/product/ProductCard";
+import PageHero from "../components/sections/PageHero";
 import womenWatches from "../data/womenWatches";
 import themes from "../themes";
+import heroWomen from "../assets/images/banners/hero-women.jpg";
 
 export default function Women() {
   return (
     <>
-      <Navbar /> {/* Navbar render */}
-      <CategoriesMenu /> {/* Catogories Menu */}
-      <Hero /> {/* Hero */}
+      <Navbar />
+      <CategoriesMenu />
+      <PageHero
+        eyebrow="Velora Women"
+        title="Elegance for every wrist"
+        description="Discover our collection of women's watches — refined dials, jewellery-inspired bracelets and finishes made to be noticed."
+        background={heroWomen}
+      />
       <ProductCard
         data={womenWatches.map((w, i) => ({ ...w, id: `women-${i}` }))}
         theme={themes.women}
       />
-      {/* ProductCard */}
-      <Footer /> {/* Footer */}
+      <Footer />
     </>
   );
 }

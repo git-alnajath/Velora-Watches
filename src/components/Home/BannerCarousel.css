@@ -1,389 +1,267 @@
+/* VELORA — home hero carousel */
 .carousel-container {
-    width: 100%;
-    height: 80vh;
-    position: relative;
-    overflow: hidden;
-    background: rgb(255, 255, 255);
+  position: relative;
+  width: 100%;
+  background: #0f0f0f;
+  overflow: hidden;
 }
 
-/* Slide wrapper */
 .banner-slide {
-    position: relative;
-    width: 100%;
-    height: 70vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    overflow: hidden;
+  position: relative;
+  width: 100%;
+  overflow: hidden;
 }
 
-/* Image correct fit */
 .banner-img {
-    width: 90%;
-    height: 100%;
-    object-fit: fill;
-    object-position: center;
-    /* background-color: #e65c00; */
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
 }
 
-/* 🔽 Overlay text + buttons 🔽 */
+/* Overlay text */
 .banner-info {
-    position: absolute;
-    color: #ffffff;
-    z-index: 10;
-    background-color: transparent;
-    padding: 20px;
-    /* width: 100%; */
+  position: absolute;
+  z-index: 10;
+  color: #fff;
 }
 
-/* Cocktails banner */
+/* Slide 1 — AURA by VELORA / Evening Edit */
 .banner-cocktails {
-    top: 25%;
-    left: 45%;
-    text-align: right;
-    max-width: 400px;
-    display: flex;
-    flex-direction: column;
-    /* justify-content: center; */
-    align-items: center;
+  top: 8%;
+  right: 4.5%;
+  width: min(46%, 560px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  gap: clamp(6px, 1vw, 14px);
 }
 
 .banner-cocktails .details {
-    display: flex;
-    flex-direction: column;
-    align-items: end;
-    gap: 0px;
-
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
 }
 
-.banner-cocktails h1 {
-    font-size: 70px;
-    font-weight: bold;
-    margin: 0;
-    /* line-height: 1.1; */
-    color: #fff;
+.banner-cocktails .banner-heading {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5.2vw, 5rem);
+  font-weight: 700;
+  letter-spacing: clamp(3px, 0.6vw, 9px);
+  line-height: 1;
+  color: #fdfbf7;
+  margin: 0;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
 }
 
-/* Middle line (span + brand) */
 .banner-cocktails .banner-subtext {
-    font-size: 20px;
-    font-weight: 400;
-    color: #fff;
-    margin: 5px 0;
-    opacity: 0.9;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: clamp(2px, 0.5vw, 8px) 0 0;
+  color: #f4efe6;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
 }
 
 .banner-cocktails .banner-subtext span {
-    font-size: 20px;
-    /* span size smaller */
-    margin-right: 5px;
-    opacity: 0.8;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(0.8rem, 1.5vw, 1.35rem);
+  opacity: 0.9;
 }
 
 .banner-cocktails .banner-subtext strong {
-    font-size: 30px;
-    /* brand little bigger */
-    font-weight: bold;
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: clamp(0.85rem, 1.7vw, 1.55rem);
+  letter-spacing: clamp(2px, 0.5vw, 7px);
 }
 
-/* Bottom line (Cocktails text) */
 .banner-cocktails .banner-cocktail {
-    font-size: 70px;
-    font-family: "Brush Script MT", cursive;
-    /* change if needed */
-    font-weight: normal;
-    color: #fff;
-    /* margin-top: 10px; */
+  font-family: 'Dancing Script', 'Brush Script MT', cursive;
+  font-size: clamp(1.5rem, 4vw, 3.9rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: #fff;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+}
+
+/* Slides 2-4 — generated banners with baked copy */
+.banner-strip {
+  right: 3.5%;
+  bottom: 7%;
+}
+
+.banner-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(7px, 0.8vw, 12px) clamp(14px, 1.8vw, 28px);
+  border-radius: 999px;
+  background: rgba(20, 20, 20, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  color: #fff;
+  font-size: clamp(10px, 0.95vw, 14px);
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-decoration: none;
+  backdrop-filter: blur(6px);
+  transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+  white-space: nowrap;
+}
+
+.banner-btn:hover {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #141414;
+  transform: translateY(-2px);
 }
 
 .banner-cocktails .banner-btn {
-    width: 100px;
-    background-color: white;
-    color: black;
-    opacity: 0.8;
-    text-align: center;
-    font-size: 16px;
-    padding: 5px 5px;
+  background: #fff;
+  color: #141414;
+  border-color: #fff;
+  margin-top: clamp(2px, 0.6vw, 10px);
 }
 
 .banner-cocktails .banner-btn:hover {
-    background-color: white;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-    opacity: 1;
+  background: var(--gold);
+  border-color: var(--gold);
 }
 
-/* Bestsellers banner */
-.banner-bestsellers {
-    top: 55%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    text-align: center;
-    /* max-width: 500px; */
-    width: 100%;
-    /* background-color: antiquewhite; */
-    display: flex;
-    justify-content: space-between;
-    padding: 20px 100px;
-
+/* Swiper navigation */
+.carousel-container .swiper-button-next,
+.carousel-container .swiper-button-prev {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgba(20, 20, 20, 0.45);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(4px);
+  transition: background 0.25s ease, transform 0.25s ease;
 }
 
-.banner-bestsellers h2 {
-    font-size: 32px;
+.carousel-container .swiper-button-next::after,
+.carousel-container .swiper-button-prev::after {
+  font-size: 16px;
+  font-weight: 700;
 }
 
-.banner-bestsellers .banner-btn {
-    background-color: #dda243;
-    font-size: 14px;
-    padding: 20px 80px;
-    color: black;
-    font-weight: bold;
-    /* border-radius: 6px; */
-    /* text-decoration: none; */
-    transition: all 0.3s ease;
+.carousel-container .swiper-button-next:hover,
+.carousel-container .swiper-button-prev:hover {
+  background: var(--gold);
+  color: #141414;
+  border-color: var(--gold);
 }
 
-.banner-bestsellers .banner-btn:hover {
-    background-color: #a4772e;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-    opacity: 1;
+.carousel-container .swiper-button-prev {
+  left: 18px;
 }
 
-/* New Arrivals banner */
-.banner-arrivals {
-    top: 50%;
-    left: 23%;
-    text-align: right;
-    max-width: 350px;
+.carousel-container .swiper-button-next {
+  right: 18px;
 }
 
-.banner-arrivals h2 {
-    font-size: 26px;
-}
-
-.banner-arrivals .banner-btn {
-    padding: 7px 16px;
-    background-color: #ffffff;
-    font-size: 14px;
-    padding: 5px 8px;
-    color: rgb(0, 0, 0);
-    /* font-weight: bold; */
-    /* border-radius: 10px; */
-    opacity: 0.8;
-    /* text-decoration: none; */
-    transition: all 0.3s ease;
-}
-
-.banner-arrivals .banner-btn:hover {
-    opacity: 1;
-    transform: translateY(-2px);
-}
-
-/* Smart banner */
-.banner-smart {
-    top: 15%;
-    left: 15%;
-    text-align: left;
-    max-width: 450px;
-}
-
-.banner-smart h2 {
-    font-size: 36px;
-}
-
-.banner-smart .banner-btn {
-    font-size: 16px;
-    padding: 10px 20px;
-}
-
-/* Common button style */
-.banner-btn {
-    display: inline-block;
-    /* margin-right: 12px; */
-    padding: 10px 20px;
-    background: #ff6a00;
-    color: #fff;
-    /* border-radius: 6px; */
-    text-decoration: none;
-    font-size: 16px;
-    transition: all 0.3s ease;
-}
-
-/* .banner-btn:hover {
-    background: #e65c00;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-} */
-
-/* 🔼 Overlay text + buttons 🔼 */
-
-/* navigation buttons */
-.swiper-button-next,
-.swiper-button-prev {
-    color: white;
-    background: rgba(0, 0, 0, 0.4);
-    border-radius: 50%;
-    width: 45px;
-    height: 45px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.3s ease;
-    font-weight: bold;
-}
-
-.swiper-button-next::after,
-.swiper-button-prev::after {
-    font-size: 18px;
-    font-weight: bold;
-}
-
-/* hover effect */
-.swiper-button-next:hover,
-.swiper-button-prev:hover {
-    background: rgba(255, 165, 0, 0.9);
-    color: #fff;
-    transform: scale(1.1);
-    box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.3);
-}
-
-/* positioning */
-.swiper-button-prev {
-    left: 15px;
-}
-
-.swiper-button-next {
-    right: 15px;
-}
-
-/* Banner names bottom */
+/* Bottom names + progress */
 .banner-names {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-top: 15px;
-    gap: 30px;
-    background-color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 34px;
+  padding: 16px 12px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
 }
 
 .banner-name {
-    position: relative;
-    text-align: center;
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 2px 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-body);
 }
 
-.banner-name span {
-    font-size: 18px;
-    color: #777;
-    font-weight: 500;
-    cursor: pointer;
+.banner-name span:first-child {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.8px;
+  color: #8b857b;
+  transition: color 0.25s ease;
+  white-space: nowrap;
 }
 
-.banner-name span.active {
-    color: #ff6a00;
-    font-weight: bold;
+.banner-name:hover span:first-child,
+.banner-name.active span:first-child {
+  color: var(--ink);
+  font-weight: 600;
 }
 
-/* Progress bar */
-.progress-bar {
-    height: 4px;
-    background: #ff6a00;
-    margin-top: 5px;
-    border-radius: 2px;
-    transition: width 0.1s linear;
+.banner-name .progress-bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--gold);
+  transition: width 0.1s linear;
 }
 
-/* 🔽 Mobile Responsive Fix 🔽 */
+@media (max-width: 1180px) {
+  .carousel-container .swiper-button-next,
+  .carousel-container .swiper-button-prev {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .banner-cocktails {
+    top: 6%;
+    right: 4%;
+    width: 56%;
+    gap: 4px;
+  }
+
+  .banner-strip {
+    right: 3%;
+    bottom: 6%;
+  }
+
+  .carousel-container .swiper-button-next,
+  .carousel-container .swiper-button-prev {
+    width: 34px;
+    height: 34px;
+  }
+
+  .carousel-container .swiper-button-next::after,
+  .carousel-container .swiper-button-prev::after {
+    font-size: 12px;
+  }
+
+  .banner-names {
+    gap: 2px 20px;
+    padding: 10px 8px;
+  }
+
+  .banner-name span:first-child {
+    font-size: 12px;
+  }
+}
+
 @media (max-width: 480px) {
+  .banner-cocktails .banner-cocktail {
+    font-size: 1.15rem;
+  }
 
-    /* Banner names - center, small gap */
-    .banner-names {
-        flex-wrap: wrap;
-        gap: 15px;
-        font-size: 14px;
-        padding: 10px;
-    }
-
-    .banner-name span {
-        font-size: 14px;
-    }
-
-    /* Cocktails banner responsive */
-    .banner-cocktails {
-        top: 20%;
-        left: 50%;
-        transform: translateX(-50%);
-        text-align: center;
-        max-width: 90%;
-    }
-
-    .banner-cocktails h1 {
-        font-size: 36px;
-    }
-
-    .banner-cocktails .banner-subtext {
-        font-size: 14px;
-    }
-
-    .banner-cocktails .banner-subtext strong {
-        font-size: 18px;
-    }
-
-    .banner-cocktails .banner-cocktail {
-        font-size: 40px;
-    }
-
-    .banner-cocktails .banner-btn {
-        width: auto;
-        padding: 8px 16px;
-        font-size: 14px;
-        margin-top: 10px;
-    }
-
-    /* Bestsellers banner adjust */
-    .banner-bestsellers {
-        flex-direction: column;
-        align-items: center;
-        padding: 10px;
-        gap: 12px;
-    }
-
-    .banner-bestsellers h2 {
-        font-size: 20px;
-    }
-
-    .banner-bestsellers .banner-btn {
-        padding: 10px 20px;
-        font-size: 14px;
-    }
-
-    /* Arrivals banner */
-    .banner-arrivals {
-        left: 50%;
-        transform: translateX(-50%);
-        text-align: center;
-        max-width: 90%;
-    }
-
-    .banner-arrivals h2 {
-        font-size: 20px;
-    }
-
-    /* Smart banner */
-    .banner-smart {
-        left: 50%;
-        transform: translateX(-50%);
-        text-align: center;
-        max-width: 90%;
-    }
-
-    .banner-smart h2 {
-        font-size: 22px;
-    }
-
-    .banner-smart .banner-btn {
-        font-size: 14px;
-        padding: 6px 12px;
-    }
-
+  .banner-cocktails .banner-subtext strong {
+    letter-spacing: 2px;
+  }
 }

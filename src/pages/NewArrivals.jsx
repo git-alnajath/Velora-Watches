@@ -1,27 +1,24 @@
 import React from "react";
-import Navbar from "../components/navbar"; // Navbar import
-import CategoriesMenu from "../components/categories-menu";
-
-import NewBanner from "../components/NewArrivals/NewBanner";
-import Hero from "../components/NewArrivals/Hero";
-import ProductCard from "../components/ProductCard";
-import Footer from "../components/footer";
+import Navbar from "../components/layout/Navbar";
+import CategoriesMenu from "../components/layout/CategoriesMenu";
+import Footer from "../components/layout/Footer";
+import ProductCard from "../components/product/ProductCard";
+import OfferCarousel from "../components/sections/OfferCarousel";
 import newArrivals from "../data/newArrivals";
 import themes from "../themes";
+import banner from "../assets/images/banners/velora-new-arrivals.jpg";
 
 export default function NewArrivals() {
   return (
     <>
-      <Navbar /> {/* Navbar render */}
-      <CategoriesMenu /> {/* Catogories Menu */}
-      <NewBanner />
-      {/* <Hero /> */}
+      <Navbar />
+      <CategoriesMenu />
+      <OfferCarousel image={banner} alt="Velora New Arrivals" code="NEW10" />
       <ProductCard
         data={newArrivals.map((w, i) => ({ ...w, id: `new-${i}` }))}
         theme={themes.newArrivals}
       />
-      {/* ProductCard */}
-      <Footer /> {/* Footer */}
+      <Footer />
     </>
   );
 }

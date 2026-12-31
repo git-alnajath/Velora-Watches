@@ -1,0 +1,331 @@
+/* VELORA — Footer */
+.site-footer {
+  background: #101010;
+  color: #e9e5dd;
+  padding: 56px 0 26px;
+  margin-top: 40px;
+}
+
+.footer-container {
+  width: min(1280px, 92%);
+  margin-inline: auto;
+}
+
+.footer-columns {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.55fr);
+  gap: 32px 28px;
+  padding-bottom: 36px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.footer-section {
+  min-width: 0;
+}
+
+.dropdown-toggle {
+  display: none;
+}
+
+.footer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.footer-title {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin: 0 0 16px;
+}
+
+.dropdown-icon {
+  display: none;
+  color: var(--gold);
+  font-size: 12px;
+  transition: transform 0.3s ease;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.footer-links a {
+  color: #d9d4ca;
+  text-decoration: none;
+  font-size: 13.5px;
+  transition: color 0.25s ease, padding-left 0.25s ease;
+  overflow-wrap: anywhere;
+}
+
+.footer-links a:hover {
+  color: var(--gold-light);
+  padding-left: 3px;
+}
+
+/* App download block */
+.app-download .footer-title {
+  margin-bottom: 16px;
+}
+
+.app-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.app-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+  text-decoration: none;
+  transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+.app-btn svg {
+  font-size: 20px;
+}
+
+.app-btn span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.app-btn small {
+  font-size: 9px;
+  letter-spacing: 0.4px;
+  opacity: 0.75;
+}
+
+.app-btn strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.app-btn:hover {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #141414;
+}
+
+.social-section {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.footer-subtitle {
+  font-size: 12.5px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #b9b3a8;
+}
+
+.social-icons {
+  display: flex;
+  gap: 9px;
+}
+
+.social-icons a {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  text-decoration: none;
+  transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+
+.social-icons a:hover {
+  background: var(--gold);
+  color: #141414;
+  transform: translateY(-2px);
+}
+
+.help-section {
+  margin-top: 18px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.whatsapp-text {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: #e2ddd3;
+  flex-wrap: wrap;
+}
+
+.whatsapp-text a {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #1f7a4d;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.whatsapp-text a:hover {
+  background: #25a35f;
+}
+
+.timing {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #a9a398;
+  line-height: 1.6;
+}
+
+/* Bottom bar */
+.footer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  padding-top: 22px;
+}
+
+.payment-methods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pay-chip {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #141414;
+  background: #f1ece2;
+  border-radius: 6px;
+  padding: 6px 10px;
+  line-height: 1;
+}
+
+.copyright {
+  font-size: 12.5px;
+  color: #a9a398;
+  margin: 0;
+}
+
+.legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.legal-links a {
+  color: #cfc9be;
+  font-size: 12.5px;
+  text-decoration: none;
+}
+
+.legal-links a:hover {
+  color: var(--gold-light);
+}
+
+/* Responsive */
+@media (max-width: 1080px) {
+  .footer-columns {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .app-download {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 720px) {
+  .footer-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 24px;
+  }
+
+  .app-download {
+    grid-column: 1 / -1;
+    margin-top: 16px;
+  }
+
+  .footer-bottom {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+@media (max-width: 520px) {
+  .site-footer {
+    padding-top: 36px;
+  }
+
+  .footer-columns {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .footer-section {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 6px 0;
+  }
+
+  .footer-section .footer-header {
+    padding: 12px 0;
+    cursor: pointer;
+  }
+
+  .footer-section .footer-title {
+    margin: 0;
+  }
+
+  .footer-section .dropdown-icon {
+    display: inline-block;
+  }
+
+  .footer-section .footer-links {
+    display: none;
+    padding-bottom: 14px;
+  }
+
+  .footer-section .dropdown-toggle:checked~.footer-links {
+    display: flex;
+  }
+
+  .footer-section .dropdown-toggle:checked~.footer-header .dropdown-icon {
+    transform: rotate(180deg);
+  }
+
+  .app-download {
+    margin-top: 0;
+  }
+
+  .app-download .footer-title {
+    margin-bottom: 14px;
+  }
+}

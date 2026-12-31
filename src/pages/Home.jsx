@@ -1,21 +1,20 @@
 import React from "react";
-import Navbar from "../components/navbar"; // Navbar import
-import CategoriesMenu from "../components/categories-menu";
-import A_Carousel from "../components/Home/A-Carousel";
-import Hero from "../components/Home/Hero";
-import AdsBanner from "../components/Home/AdsCarousel";
-
-import Footer from "../components/footer";
+import Navbar from "../components/layout/Navbar";
+import CategoriesMenu from "../components/layout/CategoriesMenu";
+import Footer from "../components/layout/Footer";
+import BannerCarousel from "../components/home/BannerCarousel";
+import Hero from "../components/home/Hero";
+import PromoTiles from "../components/home/PromoTiles";
 
 export default function Home() {
   return (
     <>
-      <Navbar /> {/* Navbar render */}
-      <CategoriesMenu /> {/* Catogories Menu */}
-      <A_Carousel />
-      <Hero /> {/* Hero */}
-      <AdsBanner />
-      <Footer /> {/* Footer */}
+      <Navbar />
+      <CategoriesMenu />
+      <BannerCarousel />
+      <Hero />
+      <PromoTiles />
+      <Footer />
     </>
   );
 }

@@ -1,123 +1,127 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import "./WishlistItems.css";
+import "./Wishlist.css";
+
+const readWishlist = () => JSON.parse(localStorage.getItem("wishlist")) || [];
+const readCart = () => JSON.parse(localStorage.getItem("cart")) || [];
 
 export default function WishlistItems() {
   const navigate = useNavigate();
+  const [wishlist, setWishlist] = useState(readWishlist);
 
-  const [wishlist, setWishlist] = useState(() => {
-    const saved = JSON.parse(localStorage.getItem("wishlist")) || [];
-    return saved.map((item) => ({ ...item, addedToCart: false }));
-  });
-
-  // Sync wishlist to localStorage
+  // keep "added to cart" flag in sync with the real cart
   useEffect(() => {
-    localStorage.setItem("wishlist", JSON.stringify(wishlist));
-    window.dispatchEvent(new Event("wishlistUpdated"));
-  }, [wishlist]);
-
-  // 🔄 Sync "addedToCart" with actual cart
-  useEffect(() => {
-    const updateWishlistCartStatus = () => {
-      const cart = JSON.parse(localStorage.getItem("cart")) || [];
+    const sync = () => {
+      const cart = readCart();
       setWishlist((prev) =>
         prev.map((item) => ({
           ...item,
-          addedToCart: !!cart.find((c) => c.id === item.id),
+          addedToCart: cart.some((c) => c.id === item.id),
         }))
       );
     };
-
-    updateWishlistCartStatus(); // initial sync
-    window.addEventListener("cartUpdated", updateWishlistCartStatus);
-
+    sync();
+    window.addEventListener("cartUpdated", sync);
+    window.addEventListener("wishlistUpdated", sync);
     return () => {
-      window.removeEventListener("cartUpdated", updateWishlistCartStatus);
+      window.removeEventListener("cartUpdated", sync);
+      window.removeEventListener("wishlistUpdated", sync);
     };
   }, []);
 
-  const handleAddToCart = (product) => {
-    let cart = JSON.parse(localStorage.getItem("cart")) || [];
-    const existing = cart.find((item) => item.id === product.id);
+  const persist = (updated) => {
+    setWishlist(updated);
+    localStorage.setItem("wishlist", JSON.stringify(updated));
+    window.dispatchEvent(new Event("wishlistUpdated"));
+  };
 
+  const handleAddToCart = (product) => {
+    const cart = readCart();
+    const existing = cart.find((item) => item.id === product.id);
     if (existing) {
       existing.quantity += 1;
     } else {
       cart.push({ ...product, quantity: 1 });
     }
-
     localStorage.setItem("cart", JSON.stringify(cart));
     window.dispatchEvent(new Event("cartUpdated"));
   };
 
   const handleRemove = (id) => {
-    const updated = wishlist.filter((item) => item.id !== id);
-    setWishlist(updated);
+    persist(wishlist.filter((item) => item.id !== id));
   };
 
   return (
-    <div className="wishlist-page container">
-      <div className="wishlist-header">
-        <h1 className="wishlist-title">My Wishlist</h1>
-        <div className="wishlist-count">
-          {wishlist.length} item{wishlist.length !== 1 ? "s" : ""}
+    <main className="wishlist-page">
+      <div className="container">
+        <div className="wishlist-header">
+          <div>
+            <span className="wishlist-eyebrow">Velora</span>
+            <h1 className="wishlist-title">My Wishlist</h1>
+          </div>
+          <span className="wishlist-count">
+            {wishlist.length} {wishlist.length === 1 ? "item" : "items"}
+          </span>
         </div>
-      </div>
 
-      {wishlist.length === 0 ? (
-        <div className="empty-wishlist">
-          <i className="far fa-heart"></i>
-          <p>Your wishlist is empty</p>
-          <button className="continue-shopping" onClick={() => navigate("/")}>
-            Continue Shopping
-          </button>
-        </div>
-      ) : (
-        <div className="products-grid">
-          {wishlist.map((item) => (
-            <div key={item.id} className="watch-card">
-              <div className="watch-image">
-                <img src={item.image} alt={item.name} />
-                {item.badge && <div className="watch-badge">{item.badge}</div>}
-              </div>
-              <div className="watch-content">
-                <h5 className="watch-brand">
-                  {item.brand}
-                  <span>{item.name}</span>
-                </h5>
-                <p className="watch-desc">{item.description}</p>
-                <h4 className="watch-price">
-                  ₹{item.price.toLocaleString("en-IN")}
-                </h4>
-                <div className="watch-actions">
-                  {item.addedToCart ? (
-                    <button
-                      className="cart-btn"
-                      style={{ background: "#28a745" }}
-                      onClick={() => navigate("/cart")}
-                    >
-                      Go to Cart
-                    </button>
-                  ) : (
-                    <button
-                      className="cart-btn"
-                      onClick={() => handleAddToCart(item)}
-                    >
-                      <i className="fas fa-shopping-cart"></i> Add to Cart
-                    </button>
-                  )}
-                  <button
-                    className="remove-btn"
-                    onClick={() => handleRemove(item.id)}
-                  >
-                    <i className="fas fa-trash"></i>
-                  </button>
+        {wishlist.length === 0 ? (
+          <div className="empty-wishlist">
+            <i className="far fa-heart" aria-hidden="true"></i>
+            <p>Your wishlist is empty</p>
+            <button type="button" className="continue-btn" onClick={() => navigate("/")}>
+              Continue Shopping
+            </button>
+          </div>
+        ) : (
+          <div className="wishlist-grid">
+            {wishlist.map((item) => (
+              <article key={item.id} className="wish-card">
+                <div className="wish-image">
+                  <img src={item.image} alt={item.description || item.name} />
+                  {item.badge && <span className="wish-badge">{item.badge}</span>}
                 </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
+                <div className="wish-content">
+                  <div className="wish-heading">
+                    <span className="wish-brand">{item.brand}</span>
+                    <h5 className="wish-name">{item.name}</h5>
+                  </div>
+                  <p className="wish-desc">{item.description}</p>
+                  <h4 className="wish-price">
+                    ₹{Number(item.price).toLocaleString("en-IN")}
+                  </h4>
+                  <div className="wish-actions">
+                    {item.addedToCart ? (
+                      <button
+                        type="button"
+                        className="wish-cart-btn in-cart"
+                        onClick={() => navigate("/Cart")}
+                      >
+                        <i className="fas fa-check" aria-hidden="true"></i> Go to Cart
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="wish-cart-btn"
+                        onClick={() => handleAddToCart(item)}
+                      >
+                        <i className="fas fa-shopping-cart" aria-hidden="true"></i> Add to Cart
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="wish-remove-btn"
+                      onClick={() => handleRemove(item.id)}
+                      aria-label="Remove from wishlist"
+                    >
+                      <i className="fas fa-trash" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+    </main>
   );
 }

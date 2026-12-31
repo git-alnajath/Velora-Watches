@@ -1,24 +1,21 @@
 import React from "react";
-import Navbar from "../components/navbar"; // Navbar import
-import CategoriesMenu from "../components/categories-menu";
-import Hero from "../components/AnalogWatches/Hero";
-import ProductCard from "../components/ProductCard";
-import Footer from "../components/footer";
+import Navbar from "../components/layout/Navbar";
+import CategoriesMenu from "../components/layout/CategoriesMenu";
+import Footer from "../components/layout/Footer";
+import ProductCard from "../components/product/ProductCard";
 import analogWatches from "../data/analogWatches";
 import themes from "../themes";
 
 export default function AnalogWatches() {
   return (
     <>
-      <Navbar /> {/* Navbar render */}
-      <CategoriesMenu /> {/* Catogories Menu */}
-      {/* <Hero />  */}
+      <Navbar />
+      <CategoriesMenu />
       <ProductCard
         data={analogWatches.map((w, i) => ({ ...w, id: `analog-${i}` }))}
         theme={themes.analogWatches}
       />
-      {/* ProductCard */}
-      <Footer /> {/* Footer */}
+      <Footer />
     </>
   );
 }
