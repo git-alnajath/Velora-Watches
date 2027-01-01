@@ -8,30 +8,44 @@ import {
   FiUsers,
 } from "react-icons/fi";
 import "./admin.css";
+import { useAdmin } from "./AdminContext";
+import TenantRequired from "./TenantRequired";
+import { formatCompactINR, formatDate, formatINR, initials } from "./lib/units";
 import {
-  formatCompactINR,
-  formatDate,
-  formatINR,
-  initials,
-  listCustomers,
-} from "./adminStore";
-import { readOrders } from "../utils/orders";
+  ORDERS_EVENT,
+  getTenantOrders,
+  listTenantCustomers,
+} from "./lib/tenantStore";
+import { STOREFRONT_TENANT_ID } from "../utils/tenantKeys";
 
 export default function Customers() {
-  const [customers, setCustomers] = useState(() => listCustomers());
+  const { tenantId, activeTenant, isPlatform } = useAdmin();
+  const [customers, setCustomers] = useState([]);
+  const [orderCount, setOrderCount] = useState(0);
   const [query, setQuery] = useState("");
 
+  const storeName = activeTenant?.name || "this tenant";
+  const isVelora = tenantId === STOREFRONT_TENANT_ID;
+
   useEffect(() => {
-    const sync = () => setCustomers(listCustomers());
-    window.addEventListener("veloraOrdersUpdated", sync);
-    window.addEventListener("storage", sync);
-    window.addEventListener("veloraAdminAuth", sync);
-    return () => {
-      window.removeEventListener("veloraOrdersUpdated", sync);
-      window.removeEventListener("storage", sync);
-      window.removeEventListener("veloraAdminAuth", sync);
+    const load = () => {
+      if (!tenantId) {
+        setCustomers([]);
+        setOrderCount(0);
+        return;
+      }
+      setCustomers(listTenantCustomers(tenantId));
+      setOrderCount(getTenantOrders(tenantId).length);
     };
-  }, []);
+    load();
+    setQuery("");
+    window.addEventListener(ORDERS_EVENT, load);
+    window.addEventListener("storage", load);
+    return () => {
+      window.removeEventListener(ORDERS_EVENT, load);
+      window.removeEventListener("storage", load);
+    };
+  }, [tenantId]);
 
   const stats = useMemo(() => {
     const active = customers.filter((c) => c.orders > 0);
@@ -61,12 +75,21 @@ export default function Customers() {
     return { label: "New", color: "#6b665e", bg: "#f0ece4" };
   };
 
+  if (!tenantId) {
+    return <TenantRequired moduleName="Customers" />;
+  }
+
   return (
     <div>
       <div className="adm-page-head">
         <div>
           <h2>Customers</h2>
-          <p>Everyone who has ordered from Velora or created an account.</p>
+          <p>
+            {isVelora
+              ? "Everyone who has ordered from Velora or created an account."
+              : `People who have ordered from ${storeName}. Only this tenant's customers are loaded here.`}
+            {isPlatform ? " Platform admin viewing this tenant scope." : ""}
+          </p>
         </div>
       </div>
 
@@ -79,7 +102,9 @@ export default function Customers() {
             </span>
           </div>
           <div className="adm-stat-value">{stats.total}</div>
-          <div className="adm-stat-sub">{stats.registered} registered accounts</div>
+          <div className="adm-stat-sub">
+            {isVelora ? `${stats.registered} registered accounts` : "From this tenant's orders"}
+          </div>
         </article>
 
         <article className="adm-stat">
@@ -90,7 +115,9 @@ export default function Customers() {
             </span>
           </div>
           <div className="adm-stat-value">{stats.registered}</div>
-          <div className="adm-stat-sub">Signed up on the storefront</div>
+          <div className="adm-stat-sub">
+            {isVelora ? "Signed up on the storefront" : "Storefront accounts not connected yet"}
+          </div>
         </article>
 
         <article className="adm-stat">
@@ -130,8 +157,8 @@ export default function Customers() {
             />
           </div>
           <span className="adm-toolbar-meta">
-            {filtered.length} {filtered.length === 1 ? "customer" : "customers"} ·{" "}
-            {readOrders().length} orders total
+            {filtered.length} {filtered.length === 1 ? "customer" : "customers"} · {orderCount}{" "}
+            orders total
           </span>
         </div>
 
@@ -159,7 +186,7 @@ export default function Customers() {
                 {filtered.map((customer) => {
                   const badge = tier(customer.spent);
                   return (
-                    <tr key={customer.name}>
+                    <tr key={`${customer.name}-${customer.email}`}>
                       <td>
                         <div className="adm-user-cell">
                           <span className="adm-avatar">{initials(customer.name)}</span>

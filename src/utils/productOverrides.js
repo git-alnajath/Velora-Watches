@@ -1,28 +1,41 @@
-// Shared between the Admin panel (writes) and the storefront (reads).
+// Shared between the tenant admin (writes) and the Velora storefront (reads).
+// The storefront in this repo belongs to tenant t_velora only; all keys are tenant-scoped.
 // Frontend-only persistence layer — swap these helpers for API calls when the backend is ready.
 
-export const PRODUCT_OVERRIDES_KEY = "velora.admin.productOverrides.v1";
+import { STOREFRONT_TENANT_ID, tenantKey } from "./tenantKeys";
+
+export const PRODUCT_OVERRIDES_KEY = tenantKey(STOREFRONT_TENANT_ID, "products");
+const LEGACY_KEY = "velora.admin.productOverrides.v1";
 
 const emptyState = () => ({ edits: {}, custom: [] });
 
+function normalize(raw) {
+  if (!raw || typeof raw !== "object") return emptyState();
+  return {
+    edits: raw.edits && typeof raw.edits === "object" ? raw.edits : {},
+    custom: Array.isArray(raw.custom) ? raw.custom : [],
+  };
+}
+
 export function readProductOverrides() {
   try {
-    const raw = JSON.parse(localStorage.getItem(PRODUCT_OVERRIDES_KEY) || "null");
-    if (!raw || typeof raw !== "object") return emptyState();
-    return {
-      edits: raw.edits && typeof raw.edits === "object" ? raw.edits : {},
-      custom: Array.isArray(raw.custom) ? raw.custom : [],
-    };
+    let raw = localStorage.getItem(PRODUCT_OVERRIDES_KEY);
+    // One-time migration from the first single-tenant admin build.
+    if (raw == null) {
+      const legacy = localStorage.getItem(LEGACY_KEY);
+      if (legacy != null) {
+        localStorage.setItem(PRODUCT_OVERRIDES_KEY, legacy);
+        raw = legacy;
+      }
+    }
+    return normalize(JSON.parse(raw || "null"));
   } catch {
     return emptyState();
   }
 }
 
 export function writeProductOverrides(state) {
-  const next = {
-    edits: state?.edits && typeof state.edits === "object" ? state.edits : {},
-    custom: Array.isArray(state?.custom) ? state.custom : [],
-  };
+  const next = normalize(state);
   localStorage.setItem(PRODUCT_OVERRIDES_KEY, JSON.stringify(next));
   window.dispatchEvent(new Event("veloraProductsUpdated"));
 }
@@ -31,7 +44,7 @@ const EDITABLE_FIELDS = ["name", "description", "price", "badge", "image"];
 
 /**
  * Apply admin edits, visibility and custom products to a storefront collection.
- * `source` must match one of the keys in src/admin/adminStore.js (men, women, analog, ...).
+ * `source` must match one of the collection keys in src/admin/lib/builtin.js.
  */
 export function applyProductOverrides(source, list = []) {
   const { edits, custom } = readProductOverrides();
@@ -53,15 +66,20 @@ export function applyProductOverrides(source, list = []) {
   });
 
   custom
-    .filter((entry) => entry.source === source)
+    .filter((entry) => entry.source === source && !entry.hidden)
     .forEach((entry) => {
+      const variantPrices = (entry.variants || [])
+        .map((variant) => Number(variant.price))
+        .filter((value) => Number.isFinite(value));
+      const price =
+        Number(entry.price ?? (variantPrices.length ? Math.min(...variantPrices) : 0)) || 0;
       out.push({
         key: entry.uid,
         brand: entry.brand || "VELORA | ",
         name: entry.name,
         category: entry.category || "",
         description: entry.description || "",
-        price: Number(entry.price) || 0,
+        price,
         image: entry.image,
         badge: entry.badge || "",
       });

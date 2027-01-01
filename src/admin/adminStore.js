@@ -1,277 +1,291 @@
-// Admin demo data layer (frontend only, persisted in localStorage).
-// Every helper here maps to one future API endpoint — see Settings page notes.
+// Admin authentication + shared formatting for the multi-tenant demo console.
+// Users are stored in this browser only (frontend demo — not real security).
 
-import menWatches from "../data/menWatches";
-import womenWatches from "../data/womenWatches";
-import analogWatches from "../data/analogWatches";
-import smartWatches from "../data/smartWatches";
-import premiumWatches from "../data/premiumWatches";
-import newArrivals from "../data/newArrivals";
-import saleWatches from "../data/saleWatches";
-import placeholderImage from "../assets/images/products/men/Men1.webp";
-import { readProductOverrides } from "../utils/productOverrides";
-import { readOrders } from "../utils/orders";
+import { formatINR, formatCompactINR, formatDate, initials } from "./lib/units";
+import { getTenant, readTenants } from "./lib/tenants";
+import { ensureAllSeeds } from "./lib/seed";
 
-export const PLACEHOLDER_IMAGE = placeholderImage;
+export { formatINR, formatCompactINR, formatDate, initials };
 
-export const SOURCES = [
-  { key: "men", label: "Men", category: "Men", color: "#3b6ea5", data: menWatches },
-  { key: "women", label: "Women", category: "Women", color: "#b06a7a", data: womenWatches },
-  { key: "analog", label: "Analog", category: "Analog", color: "#8a6424", data: analogWatches },
-  { key: "smart", label: "Smart", category: "SmartWatches", color: "#2f5d8a", data: smartWatches },
-  { key: "premium", label: "Premium", category: "Premium", color: "#1f6b58", data: premiumWatches },
-  { key: "newArrivals", label: "New Arrivals", category: "NewArrivals", color: "#5b3e8e", data: newArrivals },
-  { key: "sale", label: "Sale", category: "Sale", color: "#a8552e", data: saleWatches },
+export const AUTH_KEY = "velora.auth.users.v2";
+export const SESSION_KEY = "velora.admin.session.v2";
+export const AUTH_EVENT = "veloraAdminAuth";
+
+export const DEMO_LOGINS = [
+  {
+    role: "platform",
+    label: "Platform admin",
+    username: "platform",
+    password: "velora@2026",
+    tenantId: null,
+    hint: "All tenants · type library · tenancy controls",
+  },
+  {
+    role: "tenant",
+    label: "Velora Watches",
+    username: "admin",
+    password: "velora123",
+    tenantId: "t_velora",
+    hint: "Watch catalogue · connected storefront",
+  },
+  {
+    role: "tenant",
+    label: "Aura Apparel",
+    username: "aura",
+    password: "aura123",
+    tenantId: "t_aura",
+    hint: "Dresses & apparel · size charts",
+  },
+  {
+    role: "tenant",
+    label: "Nila Spice Mart",
+    username: "nila",
+    password: "nila123",
+    tenantId: "t_nila",
+    hint: "Grocery · weight pack options",
+  },
+  {
+    role: "tenant",
+    label: "Weave & Co Fabrics",
+    username: "weave",
+    password: "weave123",
+    tenantId: "t_weave",
+    hint: "Fabrics · metre cuts",
+  },
 ];
 
-export const SOURCE_MAP = SOURCES.reduce((acc, src) => {
-  acc[src.key] = src;
-  return acc;
-}, {});
+const defaultUsers = () =>
+  DEMO_LOGINS.map((login) => ({
+    username: login.username,
+    password: login.password,
+    role: login.role,
+    tenantId: login.tenantId,
+    name: login.role === "platform" ? "Platform admin" : `${login.label} admin`,
+    label: login.label,
+  }));
 
-/** Full catalog = built-in products (with admin edits applied) + custom products. */
-export function buildCatalog() {
-  const { edits, custom } = readProductOverrides();
-  const rows = [];
-
-  SOURCES.forEach((src) => {
-    src.data.forEach((item, index) => {
-      const uid = `${src.key}:${index}`;
-      const edit = edits[uid] || {};
-      rows.push({
-        uid,
-        source: src.key,
-        sourceLabel: src.label,
-        color: src.color,
-        builtin: true,
-        name: edit.name ?? item.name,
-        brand: item.brand || "VELORA | ",
-        category: edit.category ?? item.category ?? src.category,
-        description: edit.description ?? item.description ?? "",
-        price: Number(edit.price ?? item.price) || 0,
-        image: edit.image ?? item.image,
-        badge: edit.badge ?? item.badge ?? "",
-        hidden: !!edit.hidden,
-        edited: Object.keys(edit).some((k) => k !== "hidden" && edit[k] !== undefined),
-      });
-    });
-  });
-
-  custom.forEach((entry) => {
-    const src = SOURCE_MAP[entry.source] || {};
-    rows.push({
-      uid: entry.uid,
-      source: entry.source,
-      sourceLabel: src.label || entry.source,
-      color: src.color || "#8a6424",
-      builtin: false,
-      name: entry.name,
-      brand: entry.brand || "VELORA | ",
-      category: entry.category || src.category || "",
-      description: entry.description || "",
-      price: Number(entry.price) || 0,
-      image: entry.image || placeholderImage,
-      badge: entry.badge || "",
-      hidden: false,
-      edited: false,
-    });
-  });
-
-  return rows;
-}
-
-export function getCatalogStats(catalog) {
-  const visible = catalog.filter((p) => !p.hidden);
-  const totalValue = visible.reduce((sum, p) => sum + p.price, 0);
-  const average = visible.length ? totalValue / visible.length : 0;
-  const hidden = catalog.length - visible.length;
-  const custom = catalog.filter((p) => !p.builtin).length;
-  return { total: catalog.length, visible: visible.length, hidden, custom, totalValue, average };
-}
-
-// ------------------------------------------------------------------ orders / customers
-export function listCustomers() {
-  const orders = readOrders();
-  const map = new Map();
-
-  const seed = [
-    { name: "Aarav Sharma", email: "aarav.sharma@example.com", phone: "+91 98765 43210", city: "Bengaluru", joinedDaysAgo: 96 },
-    { name: "Priya Nair", email: "priya.nair@example.com", phone: "+91 90123 45678", city: "Kochi", joinedDaysAgo: 61 },
-    { name: "Rahul Verma", email: "rahul.verma@example.com", phone: "+91 99887 76655", city: "New Delhi", joinedDaysAgo: 132 },
-    { name: "Sneha Iyer", email: "sneha.iyer@example.com", phone: "+91 97654 32109", city: "Chennai", joinedDaysAgo: 44 },
-    { name: "Karthik Raman", email: "karthik.raman@example.com", phone: "+91 91234 56780", city: "Coimbatore", joinedDaysAgo: 77 },
-    { name: "Meera Krishnan", email: "meera.krishnan@example.com", phone: "+91 95555 12345", city: "Hyderabad", joinedDaysAgo: 28 },
-    { name: "Vikram Singh", email: "vikram.singh@example.com", phone: "+91 93333 44556", city: "Mumbai", joinedDaysAgo: 183 },
-    { name: "Ananya Das", email: "ananya.das@example.com", phone: "+91 98888 22334", city: "Kolkata", joinedDaysAgo: 54 },
-  ];
-
-  const joined = (days) => {
-    const d = new Date();
-    d.setDate(d.getDate() - days);
-    return d.toISOString();
-  };
-
-  seed.forEach((c) => {
-    map.set(c.name.toLowerCase(), {
-      name: c.name,
-      email: c.email,
-      phone: c.phone,
-      city: c.city,
-      joined: joined(c.joinedDaysAgo),
-      registered: false,
-      orders: 0,
-      spent: 0,
-    });
-  });
-
-  // Orders placed from the storefront (including guests).
-  orders.forEach((order) => {
-    const key = String(order.customer || "Guest").toLowerCase();
-    if (!map.has(key)) {
-      map.set(key, {
-        name: order.customer || "Guest",
-        email: order.email || "—",
-        phone: order.phone || "—",
-        city: order.city || "—",
-        joined: order.date,
-        registered: false,
-        orders: 0,
-        spent: 0,
-      });
-    }
-    const entry = map.get(key);
-    if (!entry.email || entry.email === "—") entry.email = order.email || "—";
-    if ((!entry.phone || entry.phone === "—") && order.phone) entry.phone = order.phone;
-    if ((!entry.city || entry.city === "—") && order.city) entry.city = order.city;
-    entry.orders += 1;
-    if (order.status !== "Cancelled") entry.spent += Number(order.total) || 0;
-  });
-
-  // Accounts registered from the storefront Auth page.
+export function readAuthUsers() {
   try {
-    for (let i = 0; i < localStorage.length; i += 1) {
-      const key = localStorage.key(i);
-      if (!key || !key.startsWith("velora-user:")) continue;
-      const username = key.slice("velora-user:".length);
-      const lookup = username.toLowerCase();
-      if (map.has(lookup)) {
-        map.get(lookup).registered = true;
-      } else {
-        map.set(lookup, {
-          name: username,
-          email: "—",
-          phone: "—",
-          city: "—",
-          joined: new Date().toISOString(),
-          registered: true,
-          orders: 0,
-          spent: 0,
-        });
-      }
-    }
+    const raw = JSON.parse(localStorage.getItem(AUTH_KEY) || "null");
+    if (Array.isArray(raw) && raw.length) return raw;
   } catch {
-    // ignore storage access issues
+    // fall through to seed
   }
-
-  return Array.from(map.values()).sort((a, b) => b.spent - a.spent);
-}
-
-// ------------------------------------------------------------------ settings
-export const SETTINGS_KEY = "velora.admin.settings.v1";
-
-export const DEFAULT_SETTINGS = {
-  storeName: "VELORA",
-  tagline: "Timeless by Design",
-  supportEmail: "care@velora.example",
-  supportPhone: "+91 90000 00000",
-  currency: "₹",
-  taxRate: 6,
-  announcement: "Complimentary shipping on every order.",
-  adminUser: "admin",
-  adminPass: "velora123",
-};
-
-export function readAdminSettings() {
+  const seeded = defaultUsers();
   try {
-    const raw = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null");
-    if (raw && typeof raw === "object") return { ...DEFAULT_SETTINGS, ...raw };
+    localStorage.setItem(AUTH_KEY, JSON.stringify(seeded));
   } catch {
-    // ignore
+    // storage unavailable
   }
-  return { ...DEFAULT_SETTINGS };
+  return seeded;
 }
 
-export function saveAdminSettings(patch) {
-  const next = { ...readAdminSettings(), ...patch };
-  localStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
-  return next;
+function writeAuthUsers(users) {
+  localStorage.setItem(AUTH_KEY, JSON.stringify(users));
 }
 
-// ------------------------------------------------------------------ admin session
-export const SESSION_KEY = "velora.admin.session.v1";
+export function getTenantUser(tenantId) {
+  return (
+    readAuthUsers().find((user) => user.role === "tenant" && user.tenantId === tenantId) ||
+    null
+  );
+}
 
+export function isUsernameTaken(username, except = null) {
+  const needle = String(username || "").trim().toLowerCase();
+  return readAuthUsers().some((user) => {
+    if (except && user.username.toLowerCase() === except.toLowerCase()) return false;
+    return user.username.toLowerCase() === needle;
+  });
+}
+
+// ------------------------------------------------------------------ session
 export function getSession() {
   try {
     const raw = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
-    return raw && raw.user ? raw : null;
+    if (!raw || !raw.user || !raw.role) return null;
+    if (raw.role === "platform") {
+      const user = readAuthUsers().find(
+        (item) => item.role === "platform" && item.username.toLowerCase() === String(raw.user).toLowerCase()
+      );
+      if (!user) return null;
+      return { ...raw, role: "platform", tenantId: null };
+    }
+    if (raw.role === "tenant") {
+      if (!raw.tenantId) return null;
+      const tenant = getTenant(raw.tenantId);
+      if (!tenant || tenant.status !== "active") return null;
+      const user = readAuthUsers().find(
+        (item) =>
+          item.role === "tenant" &&
+          item.tenantId === raw.tenantId &&
+          item.username.toLowerCase() === String(raw.user).toLowerCase()
+      );
+      if (!user) return null;
+      // Scope is always taken from the stored tenant user, never from switcher state or URLs.
+      return { ...raw, role: "tenant", tenantId: user.tenantId };
+    }
+    return null;
   } catch {
     return null;
   }
 }
 
 export function loginAdmin(username, password) {
-  const settings = readAdminSettings();
-  if (!username || !password) return { ok: false, error: "Enter your username and password." };
-  if (username.trim() !== settings.adminUser || password !== settings.adminPass) {
-    return { ok: false, error: "Invalid credentials. Try admin / velora123." };
+  const input = String(username || "").trim();
+  if (!input || !password) return { ok: false, error: "Enter your username and password." };
+
+  const users = readAuthUsers();
+  const user = users.find((item) => item.username.toLowerCase() === input.toLowerCase());
+  if (!user) return { ok: false, error: "No admin account matches that username." };
+  if (user.password !== password) {
+    return { ok: false, error: "Incorrect password. Use one of the demo logins below." };
   }
-  localStorage.setItem(
-    SESSION_KEY,
-    JSON.stringify({ user: settings.adminUser, at: new Date().toISOString() })
-  );
-  window.dispatchEvent(new Event("veloraAdminAuth"));
-  return { ok: true };
+
+  if (user.role === "tenant") {
+    const tenant = getTenant(user.tenantId);
+    if (!tenant) return { ok: false, error: "This tenant no longer exists on the platform." };
+    if (tenant.status !== "active") {
+      return { ok: false, error: `${tenant.name} is suspended. Contact the platform admin.` };
+    }
+  }
+
+  const session = {
+    user: user.username,
+    role: user.role === "platform" ? "platform" : "tenant",
+    tenantId: user.role === "tenant" ? user.tenantId : null,
+    name: user.name || user.username,
+    at: new Date().toISOString(),
+  };
+  localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  window.dispatchEvent(new Event(AUTH_EVENT));
+  return { ok: true, session };
 }
 
 export function logoutAdmin() {
   localStorage.removeItem(SESSION_KEY);
-  window.dispatchEvent(new Event("veloraAdminAuth"));
+  window.dispatchEvent(new Event(AUTH_EVENT));
 }
 
-// ------------------------------------------------------------------ formatting
-export function formatINR(value, withDecimals = false) {
-  const num = Number(value) || 0;
-  return `₹${num.toLocaleString("en-IN", {
-    minimumFractionDigits: withDecimals ? 2 : 0,
-    maximumFractionDigits: withDecimals ? 2 : 0,
-  })}`;
-}
+/** Change the credentials of the signed-in account (platform or tenant). */
+export function changeOwnCredentials({ newUsername, newPassword }) {
+  const session = getSession();
+  if (!session) return { ok: false, error: "Your session has expired. Sign in again." };
 
-export function formatCompactINR(value) {
-  const num = Number(value) || 0;
-  if (num >= 10000000) return `₹${(num / 10000000).toFixed(2)} Cr`;
-  if (num >= 100000) return `₹${(num / 100000).toFixed(2)} L`;
-  if (num >= 1000) return `₹${(num / 1000).toFixed(1)}K`;
-  return `₹${num.toFixed(0)}`;
-}
+  const users = readAuthUsers();
+  const index = users.findIndex(
+    (user) =>
+      user.role === session.role &&
+      user.username.toLowerCase() === session.user.toLowerCase() &&
+      (session.role === "platform" || user.tenantId === session.tenantId)
+  );
+  if (index === -1) return { ok: false, error: "Account not found." };
 
-export function formatDate(value, withTime = false) {
-  if (!value) return "—";
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return "—";
-  const opts = { day: "2-digit", month: "short", year: "numeric" };
-  if (withTime) {
-    opts.hour = "2-digit";
-    opts.minute = "2-digit";
+  const current = users[index];
+  const username = String(newUsername || current.username).trim();
+  if (!username) return { ok: false, error: "Username is required." };
+  if (username.length < 3) return { ok: false, error: "Username must be at least 3 characters." };
+  if (isUsernameTaken(username, current.username)) {
+    return { ok: false, error: `The username "${username}" is already in use.` };
   }
-  return d.toLocaleDateString("en-IN", opts);
+  if (newPassword && String(newPassword).length < 4) {
+    return { ok: false, error: "New password must be at least 4 characters." };
+  }
+
+  const nextUser = {
+    ...current,
+    username,
+    password: newPassword ? String(newPassword) : current.password,
+  };
+  users[index] = nextUser;
+  writeAuthUsers(users);
+
+  const nextSession = { ...session, user: username, at: new Date().toISOString() };
+  localStorage.setItem(SESSION_KEY, JSON.stringify(nextSession));
+  window.dispatchEvent(new Event(AUTH_EVENT));
+  return { ok: true, session: nextSession };
 }
 
-export function initials(name) {
-  return String(name || "?")
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join("");
+// ------------------------------------------------------------------ tenant user accounts
+export function generateTenantUsername(slug, name, tenantId) {
+  const taken = new Set(readAuthUsers().map((user) => user.username.toLowerCase()));
+  const base =
+    String(slug || name || tenantId)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "")
+      .slice(0, 16) || "tenant";
+  let candidate = base;
+  let suffix = 1;
+  while (taken.has(candidate)) {
+    candidate = `${base}${suffix}`;
+    suffix += 1;
+  }
+  return candidate;
 }
+
+export function addTenantUser({ tenantId, username, password, label, name }) {
+  const clean = String(username || "").trim().toLowerCase();
+  if (!clean) return { ok: false, error: "Tenant username is required." };
+  if (!/^[a-z0-9._-]{3,24}$/.test(clean)) {
+    return { ok: false, error: "Username must be 3–24 characters (letters, numbers, . _ -)." };
+  }
+  if (isUsernameTaken(clean)) return { ok: false, error: `The username "${clean}" is already taken.` };
+  if (!password || String(password).length < 4) {
+    return { ok: false, error: "Tenant password must be at least 4 characters." };
+  }
+  const users = readAuthUsers();
+  users.push({
+    username: clean,
+    password: String(password),
+    role: "tenant",
+    tenantId,
+    name: name || `${label || tenantId} admin`,
+    label: label || tenantId,
+  });
+  writeAuthUsers(users);
+  return { ok: true, username: clean };
+}
+
+export function removeTenantUsers(tenantId) {
+  const users = readAuthUsers();
+  const next = users.filter((user) => !(user.role === "tenant" && user.tenantId === tenantId));
+  writeAuthUsers(next);
+}
+
+export function resetAuthToDefaults() {
+  const current = readAuthUsers();
+  const defaults = defaultUsers();
+  const next = [defaults.find((user) => user.role === "platform")];
+  readTenants().forEach((tenant) => {
+    const demoUser = defaults.find((user) => user.role === "tenant" && user.tenantId === tenant.id);
+    if (demoUser) {
+      next.push(demoUser);
+      return;
+    }
+    const existing = current.find((user) => user.role === "tenant" && user.tenantId === tenant.id);
+    if (existing) next.push(existing);
+  });
+  const seen = new Set();
+  const unique = next.filter((user) => {
+    if (!user) return false;
+    const key = user.username.toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  writeAuthUsers(unique);
+  window.dispatchEvent(new Event(AUTH_EVENT));
+}
+
+/** Used by the platform Tenants page for display only. */
+export function tenantLoginSummary(tenantId) {
+  const user = getTenantUser(tenantId);
+  const tenant = readTenants().find((item) => item.id === tenantId);
+  return { username: user?.username || null, demoPassword: tenant?.demo ? DEMO_LOGINS.find((d) => d.tenantId === tenantId)?.password : null };
+}
+
+// Make sure every seeded tenant has a working workspace as soon as admin code loads.
+ensureAllSeeds();
+
+// Keep the old default-settings export shape alive for any external imports.
+export const DEFAULT_SETTINGS = { adminUser: "admin", adminPass: "velora123" };

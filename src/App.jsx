@@ -22,6 +22,9 @@ const AdminProducts = lazy(() => import("./admin/Products"));
 const AdminOrders = lazy(() => import("./admin/Orders"));
 const AdminCustomers = lazy(() => import("./admin/Customers"));
 const AdminSettings = lazy(() => import("./admin/Settings"));
+const AdminTypes = lazy(() => import("./admin/ProductTypes"));
+const AdminTenants = lazy(() => import("./admin/Tenants"));
+const AdminTypeLibrary = lazy(() => import("./admin/TypeLibrary"));
 
 function AdminLoading() {
   return (
@@ -75,7 +78,11 @@ export default function App() {
             <Route path="products" element={<AdminProducts />} />
             <Route path="orders" element={<AdminOrders />} />
             <Route path="customers" element={<AdminCustomers />} />
+            <Route path="types" element={<AdminTypes />} />
             <Route path="settings" element={<AdminSettings />} />
+            {/* Platform-only pages redirect tenant accounts to their own dashboard */}
+            <Route path="tenants" element={<AdminTenants />} />
+            <Route path="type-library" element={<AdminTypeLibrary />} />
           </Route>
         </Route>
 

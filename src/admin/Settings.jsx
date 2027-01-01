@@ -9,56 +9,67 @@ import {
   FiShield,
 } from "react-icons/fi";
 import "./admin.css";
+import { useAdmin } from "./AdminContext";
+import TenantRequired from "./TenantRequired";
+import { changeOwnCredentials } from "./adminStore";
+import { formatDate } from "./lib/units";
 import {
-  DEFAULT_SETTINGS,
-  SESSION_KEY,
-  SETTINGS_KEY,
-  getSession,
-  readAdminSettings,
-  saveAdminSettings,
-} from "./adminStore";
-import {
-  ORDERS_KEY,
-} from "../utils/orders";
-import {
-  PRODUCT_OVERRIDES_KEY,
-  writeProductOverrides,
-} from "../utils/productOverrides";
+  readTenantSettings,
+  resetTenantData,
+  saveTenantSettings,
+} from "./lib/tenantStore";
+import { STOREFRONT_TENANT_ID, tenantKey } from "../utils/tenantKeys";
+
+const formFromSettings = (s) => ({
+  storeName: s.storeName || "",
+  tagline: s.tagline || "",
+  supportEmail: s.supportEmail || "",
+  supportPhone: s.supportPhone || "",
+  announcement: s.announcement || "",
+  currency: s.currency || "₹",
+  taxRate: String(s.taxRate ?? 0),
+});
 
 export default function Settings() {
-  const [settings, setSettings] = useState(() => readAdminSettings());
-  const [storeForm, setStoreForm] = useState(() => {
-    const s = readAdminSettings();
-    return {
-      storeName: s.storeName,
-      tagline: s.tagline,
-      supportEmail: s.supportEmail,
-      supportPhone: s.supportPhone,
-      announcement: s.announcement,
-      currency: s.currency,
-      taxRate: String(s.taxRate),
-    };
-  });
+  const { session, tenantId, activeTenant, isPlatform } = useAdmin();
+
+  const [settings, setSettings] = useState(() => (tenantId ? readTenantSettings(tenantId) : null));
+  const [storeForm, setStoreForm] = useState(() => (tenantId ? formFromSettings(readTenantSettings(tenantId)) : null));
   const [storeError, setStoreError] = useState("");
-  const [accessForm, setAccessForm] = useState({
-    adminUser: settings.adminUser,
-    newPass: "",
-    confirmPass: "",
-  });
+  const [accessForm, setAccessForm] = useState({ username: session?.user || "", newPass: "", confirmPass: "" });
   const [accessError, setAccessError] = useState("");
   const [toast, setToast] = useState("");
   const toastTimer = useRef(null);
 
   useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
+  useEffect(() => {
+    if (!tenantId) {
+      setSettings(null);
+      setStoreForm(null);
+      return;
+    }
+    const fresh = readTenantSettings(tenantId);
+    setSettings(fresh);
+    setStoreForm(formFromSettings(fresh));
+    setStoreError("");
+  }, [tenantId]);
+
   const showToast = (message) => {
     setToast(message);
     window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setToast(""), 2400);
+    toastTimer.current = window.setTimeout(() => setToast(""), 2600);
   };
 
   const updateStore = (field, value) => setStoreForm((prev) => ({ ...prev, [field]: value }));
   const updateAccess = (field, value) => setAccessForm((prev) => ({ ...prev, [field]: value }));
+
+  if (!tenantId || !settings || !storeForm) {
+    return <TenantRequired moduleName="Settings" />;
+  }
+
+  const storeName = activeTenant?.name || "this tenant";
+  const isVelora = tenantId === STOREFRONT_TENANT_ID;
 
   const handleSaveStore = (event) => {
     event.preventDefault();
@@ -78,7 +89,7 @@ export default function Settings() {
       return;
     }
     setStoreError("");
-    const next = saveAdminSettings({
+    const next = saveTenantSettings(tenantId, {
       storeName: name,
       tagline: storeForm.tagline.trim(),
       supportEmail: email,
@@ -89,14 +100,14 @@ export default function Settings() {
     });
     setSettings(next);
     setStoreForm((prev) => ({ ...prev, storeName: name, taxRate: String(tax) }));
-    showToast("Store settings saved");
+    showToast("Store settings saved for this tenant");
   };
 
   const handleSaveAccess = (event) => {
     event.preventDefault();
-    const username = accessForm.adminUser.trim();
+    const username = accessForm.username.trim();
     if (!username) {
-      setAccessError("Admin username is required.");
+      setAccessError("Username is required.");
       return;
     }
     if (accessForm.newPass || accessForm.confirmPass) {
@@ -109,55 +120,31 @@ export default function Settings() {
         return;
       }
     }
-    setAccessError("");
-    const patch = { adminUser: username };
-    if (accessForm.newPass) patch.adminPass = accessForm.newPass;
-    const next = saveAdminSettings(patch);
-    setSettings(next);
-
-    const session = getSession();
-    if (session) {
-      localStorage.setItem(SESSION_KEY, JSON.stringify({ ...session, user: username }));
-      window.dispatchEvent(new Event("veloraAdminAuth"));
-    }
-
-    setAccessForm({ adminUser: username, newPass: "", confirmPass: "" });
-    showToast(accessForm.newPass ? "Admin credentials updated" : "Admin username updated");
-  };
-
-  const handleResetDemo = () => {
-    if (
-      !window.confirm(
-        "Reset all demo data? Product edits, custom products, orders and settings will return to defaults. Registered storefront accounts are kept."
-      )
-    ) {
+    const result = changeOwnCredentials({
+      newUsername: username,
+      newPassword: accessForm.newPass || undefined,
+    });
+    if (!result.ok) {
+      setAccessError(result.error || "Could not update credentials.");
       return;
     }
-    try {
-      writeProductOverrides({ edits: {}, custom: [] });
-    } catch {
-      localStorage.removeItem(PRODUCT_OVERRIDES_KEY);
-    }
-    localStorage.removeItem(ORDERS_KEY);
-    localStorage.removeItem(SETTINGS_KEY);
-    window.dispatchEvent(new Event("veloraOrdersUpdated"));
-    window.dispatchEvent(new Event("veloraProductsUpdated"));
+    setAccessError("");
+    setAccessForm({ username, newPass: "", confirmPass: "" });
+    showToast(accessForm.newPass ? "Credentials updated" : "Username updated");
+  };
 
-    const fresh = readAdminSettings();
+  const handleResetTenant = () => {
+    const message = isVelora
+      ? "Reset Velora's workspace? Product edits, custom products, orders, product types and store settings for Velora return to defaults. Other tenants and registered storefront accounts are not touched."
+      : `Reset ${storeName}'s workspace? Its products, product types, orders and store settings return to defaults. Other tenants are not affected.`;
+    if (!window.confirm(message)) return;
+    resetTenantData(tenantId);
+    const fresh = readTenantSettings(tenantId);
     setSettings(fresh);
-    setStoreForm({
-      storeName: fresh.storeName,
-      tagline: fresh.tagline,
-      supportEmail: fresh.supportEmail,
-      supportPhone: fresh.supportPhone,
-      announcement: fresh.announcement,
-      currency: fresh.currency,
-      taxRate: String(fresh.taxRate),
-    });
-    setAccessForm({ adminUser: fresh.adminUser, newPass: "", confirmPass: "" });
+    setStoreForm(formFromSettings(fresh));
     setStoreError("");
     setAccessError("");
-    showToast("Demo data reset to defaults");
+    showToast(`${storeName} workspace reset to defaults`);
   };
 
   return (
@@ -165,7 +152,10 @@ export default function Settings() {
       <div className="adm-page-head">
         <div>
           <h2>Settings</h2>
-          <p>Store information and administrator access for this browser.</p>
+          <p>
+            Store information and admin access for <strong>{storeName}</strong>. Values are saved
+            under this tenant&apos;s own storage keys.
+          </p>
         </div>
       </div>
 
@@ -272,8 +262,12 @@ export default function Settings() {
           <form className="adm-card" onSubmit={handleSaveAccess} noValidate>
             <div className="adm-card-head" style={{ paddingBottom: 4 }}>
               <div>
-                <h3 className="adm-card-title">Admin access</h3>
-                <p className="adm-card-sub">Change the username and password for this panel</p>
+                <h3 className="adm-card-title">Your admin access</h3>
+                <p className="adm-card-sub">
+                  {isPlatform
+                    ? "Changes the platform admin account you are signed in with"
+                    : `Changes the login for ${storeName}`}
+                </p>
               </div>
             </div>
             <div className="adm-card-body">
@@ -289,8 +283,8 @@ export default function Settings() {
                   className="adm-input"
                   type="text"
                   autoComplete="username"
-                  value={accessForm.adminUser}
-                  onChange={(event) => updateAccess("adminUser", event.target.value)}
+                  value={accessForm.username}
+                  onChange={(event) => updateAccess("username", event.target.value)}
                 />
               </div>
               <div className="adm-form-grid">
@@ -330,21 +324,41 @@ export default function Settings() {
           <section className="adm-card">
             <div className="adm-card-head" style={{ paddingBottom: 4 }}>
               <div>
-                <h3 className="adm-card-title">Backend roadmap</h3>
-                <p className="adm-card-sub">Where real API calls plug in later</p>
+                <h3 className="adm-card-title">Where this data lives</h3>
+                <p className="adm-card-sub">Tenant-scoped keys in this browser</p>
               </div>
             </div>
             <div className="adm-card-body">
               <div className="adm-note">
                 <FiInfo aria-hidden="true" />
                 <span>
-                  This admin panel is frontend-only; everything is stored in this browser&apos;s{" "}
-                  <code>localStorage</code>. When the backend is ready, replace the helpers in{" "}
-                  <code>src/admin/adminStore.js</code>, <code>src/utils/orders.js</code> and{" "}
-                  <code>src/utils/productOverrides.js</code> with API calls — the UI stays the same.
-                  Login is a demo check only and is not real security yet.
+                  This tenant&apos;s modules are stored under{" "}
+                  <code>{tenantKey(tenantId, "<module>")}</code> (products, types, orders, customers,
+                  settings). The admin panel is frontend-only: when the backend is ready, the helpers
+                  in <code>src/admin/lib/tenantStore.js</code> should be replaced by API calls that
+                  derive the tenant from the authenticated token — never from client input.
                 </span>
               </div>
+              {activeTenant && (
+                <div className="adm-kv-list" style={{ marginTop: 12 }}>
+                  <div>
+                    <span>Tenant</span>
+                    <strong>{activeTenant.name}</strong>
+                  </div>
+                  <div>
+                    <span>Tenant ID</span>
+                    <code>{activeTenant.id}</code>
+                  </div>
+                  <div>
+                    <span>Plan</span>
+                    <strong>{activeTenant.plan}</strong>
+                  </div>
+                  <div>
+                    <span>Created</span>
+                    <strong>{formatDate(activeTenant.createdAt)}</strong>
+                  </div>
+                </div>
+              )}
             </div>
           </section>
         </div>
@@ -353,25 +367,35 @@ export default function Settings() {
       <section className="adm-card">
         <div className="adm-card-head" style={{ paddingBottom: 4 }}>
           <div>
-            <h3 className="adm-card-title">Demo data</h3>
-            <p className="adm-card-sub">Reset everything the admin panel keeps in this browser</p>
+            <h3 className="adm-card-title">Reset this tenant</h3>
+            <p className="adm-card-sub">
+              Only {storeName}&apos;s workspace is reset — every other tenant is untouched
+            </p>
           </div>
         </div>
         <div className="adm-card-body">
           <div className="adm-danger-zone">
             <div>
-              <strong>Reset demo data</strong>
+              <strong>Reset {storeName} workspace</strong>
               <p>
-                Restores the original catalogue, clears product edits and custom products, resets
-                orders to the sample list and returns settings (including admin login) to defaults.
-                Registered storefront accounts are not touched.
+                Restores this tenant&apos;s product types, catalogue, orders and store settings to
+                their starting values. Admin logins and other tenants are not affected.
               </p>
             </div>
-            <button type="button" className="adm-btn adm-btn--danger" onClick={handleResetDemo}>
-              <FiRotateCcw aria-hidden="true" /> Reset demo data
+            <button type="button" className="adm-btn adm-btn--danger" onClick={handleResetTenant}>
+              <FiRotateCcw aria-hidden="true" /> Reset {isVelora ? "Velora" : "tenant"} workspace
             </button>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 14, fontSize: 12.5, color: "#8a8377" }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+              marginTop: 14,
+              fontSize: 12.5,
+              color: "#8a8377",
+            }}
+          >
             <FiDatabase aria-hidden="true" /> Currently stored in localStorage · no server calls
           </div>
         </div>

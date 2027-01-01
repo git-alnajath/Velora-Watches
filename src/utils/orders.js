@@ -1,7 +1,11 @@
-// Frontend-only order store shared by checkout (CartItems) and the Admin panel.
+// Orders for the Velora storefront tenant (t_velora), shared by checkout (CartItems)
+// and the admin console. Other tenants keep their orders in their own tenant keys.
 // Replace with real API calls when the backend is added.
 
-export const ORDERS_KEY = "velora.admin.orders.v1";
+import { STOREFRONT_TENANT_ID, tenantKey } from "./tenantKeys";
+
+export const ORDERS_KEY = tenantKey(STOREFRONT_TENANT_ID, "orders");
+const LEGACY_KEY = "velora.admin.orders.v1";
 
 const daysAgo = (days, hour = 11, minute = 20) => {
   const d = new Date();
@@ -125,8 +129,17 @@ const seedOrders = () => [
 
 export function readOrders() {
   try {
-    const raw = JSON.parse(localStorage.getItem(ORDERS_KEY) || "null");
-    if (Array.isArray(raw)) return raw;
+    let raw = localStorage.getItem(ORDERS_KEY);
+    // One-time migration from the first single-tenant admin build.
+    if (raw == null) {
+      const legacy = localStorage.getItem(LEGACY_KEY);
+      if (legacy != null) {
+        localStorage.setItem(ORDERS_KEY, legacy);
+        raw = legacy;
+      }
+    }
+    const parsed = JSON.parse(raw || "null");
+    if (Array.isArray(parsed)) return parsed;
   } catch {
     // fall through to seed
   }
@@ -162,6 +175,7 @@ export function addOrder({ customer, email = "", phone = "", city = "", address 
     status: "Processing",
     payment,
     date: new Date().toISOString(),
+    tenantId: STOREFRONT_TENANT_ID,
   };
   writeOrders([order, ...orders]);
   return order;

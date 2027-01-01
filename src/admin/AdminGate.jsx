@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, Navigate, Outlet, useLocation } from "react-router-dom";
 import {
   FiArrowLeft,
+  FiBriefcase,
   FiCheck,
   FiEye,
   FiEyeOff,
@@ -11,22 +12,14 @@ import {
 } from "react-icons/fi";
 import "./admin.css";
 import veloraLogo from "../assets/images/brand/velora-logo.svg";
-import {
-  DEFAULT_SETTINGS,
-  getSession,
-  loginAdmin,
-  readAdminSettings,
-} from "./adminStore";
+import { AUTH_EVENT, DEMO_LOGINS, getSession, loginAdmin } from "./adminStore";
+import { AdminProvider } from "./AdminContext";
 
 function AdminLogin({ onLogin }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
-  const settings = readAdminSettings();
-  const isDefaultCreds =
-    settings.adminUser === DEFAULT_SETTINGS.adminUser &&
-    settings.adminPass === DEFAULT_SETTINGS.adminPass;
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -39,9 +32,9 @@ function AdminLogin({ onLogin }) {
     onLogin();
   };
 
-  const fillDemo = () => {
-    setUsername(DEFAULT_SETTINGS.adminUser);
-    setPassword(DEFAULT_SETTINGS.adminPass);
+  const fillLogin = (login) => {
+    setUsername(login.username);
+    setPassword(login.password);
     setError("");
   };
 
@@ -54,32 +47,36 @@ function AdminLogin({ onLogin }) {
         </Link>
 
         <div className="adm-login-copy">
-          <small>Admin Console</small>
-          <h1>Run your store from one calm place.</h1>
+          <small>Velora Commerce · Admin Console</small>
+          <h1>One calm console for every store you run.</h1>
           <p>
-            Manage the Velora catalogue, follow orders and keep an eye on your
-            customers — all from a dedicated dashboard built for the brand.
+            Platform owners govern every tenant, product type and module from a single UI. Each
+            tenant signs in to a workspace that only ever shows their own catalogue, orders and
+            customers.
           </p>
           <ul>
             <li>
-              <FiCheck aria-hidden="true" /> Product edits go live on the storefront
+              <FiCheck aria-hidden="true" /> Platform-wide tenancy controls and tenant filter
             </li>
             <li>
-              <FiCheck aria-hidden="true" /> Order pipeline from checkout to delivery
+              <FiCheck aria-hidden="true" /> Strict tenant scope — tenant logins never see another store
             </li>
             <li>
-              <FiCheck aria-hidden="true" /> Customer insights at a glance
+              <FiCheck aria-hidden="true" /> Product types for size charts, weight packs, lengths &amp; pieces
             </li>
           </ul>
         </div>
 
-        <div className="adm-login-foot">© {new Date().getFullYear()} VELORA · Timeless by Design</div>
+        <div className="adm-login-foot">© {new Date().getFullYear()} VELORA · Multi-tenant commerce admin</div>
       </aside>
 
       <section className="adm-login-panel">
         <form className="adm-login-form" onSubmit={handleSubmit} noValidate>
-          <h2>Admin sign in</h2>
-          <p>Use your administrator credentials to open the dashboard.</p>
+          <h2>Sign in to your workspace</h2>
+          <p>
+            Use a <strong>platform admin</strong> account to manage tenants, or a{" "}
+            <strong>tenant admin</strong> account for a single store.
+          </p>
 
           {error && (
             <div className="adm-error" role="alert">
@@ -128,20 +125,38 @@ function AdminLogin({ onLogin }) {
           </div>
 
           <button type="submit" className="adm-btn adm-btn--primary adm-btn--lg adm-btn--block">
-            <FiShield aria-hidden="true" /> Sign in to dashboard
+            <FiShield aria-hidden="true" /> Sign in
           </button>
 
-          {isDefaultCreds && (
-            <div className="adm-demo-hint">
-              <span>
-                Demo login <code>{DEFAULT_SETTINGS.adminUser}</code>
-                <code>{DEFAULT_SETTINGS.adminPass}</code>
-              </span>
-              <button type="button" onClick={fillDemo}>
-                Auto-fill
-              </button>
+          <div className="adm-demo-panel">
+            <div className="adm-demo-title">Demo logins · click to auto-fill</div>
+            <div className="adm-demo-list">
+              {DEMO_LOGINS.map((login) => (
+                <button
+                  key={login.username}
+                  type="button"
+                  className="adm-demo-row"
+                  onClick={() => fillLogin(login)}
+                  title={login.hint}
+                >
+                  <span className={`adm-demo-role adm-demo-role--${login.role}`}>
+                    {login.role === "platform" ? (
+                      <>
+                        <FiShield aria-hidden="true" /> Platform
+                      </>
+                    ) : (
+                      <>
+                        <FiBriefcase aria-hidden="true" /> Tenant
+                      </>
+                    )}
+                  </span>
+                  <span className="adm-demo-name">{login.label}</span>
+                  <code>{login.username}</code>
+                  <code>{login.password}</code>
+                </button>
+              ))}
             </div>
-          )}
+          </div>
 
           <Link to="/" className="adm-login-back">
             <FiArrowLeft aria-hidden="true" /> Back to store
@@ -158,10 +173,10 @@ export default function AdminGate() {
 
   useEffect(() => {
     const sync = () => setSession(getSession());
-    window.addEventListener("veloraAdminAuth", sync);
+    window.addEventListener(AUTH_EVENT, sync);
     window.addEventListener("storage", sync);
     return () => {
-      window.removeEventListener("veloraAdminAuth", sync);
+      window.removeEventListener(AUTH_EVENT, sync);
       window.removeEventListener("storage", sync);
     };
   }, []);
@@ -174,5 +189,9 @@ export default function AdminGate() {
     return <Navigate to="/admin/dashboard" replace />;
   }
 
-  return <Outlet />;
+  return (
+    <AdminProvider>
+      <Outlet />
+    </AdminProvider>
+  );
 }

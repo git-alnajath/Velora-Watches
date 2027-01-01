@@ -13,22 +13,22 @@ import {
   FiX,
 } from "react-icons/fi";
 import "./admin.css";
+import { useAdmin } from "./AdminContext";
+import TenantRequired from "./TenantRequired";
+import { formatCompactINR, formatDate, formatINR, initials } from "./lib/units";
+import { ORDER_STATUSES } from "../utils/orders";
 import {
-  formatCompactINR,
-  formatDate,
-  formatINR,
-  initials,
-} from "./adminStore";
-import {
-  ORDER_STATUSES,
-  readOrders,
-  writeOrders,
-} from "../utils/orders";
+  ORDERS_EVENT,
+  getTenantOrders,
+  updateTenantOrderStatus,
+} from "./lib/tenantStore";
+import { STOREFRONT_TENANT_ID } from "../utils/tenantKeys";
 
 const readItems = (order) => {
   if (!Array.isArray(order.items)) return [];
   return order.items.map((item) => ({
-    name: item.name || "Velora watch",
+    name: item.name || "Item",
+    variant: item.variant || item.size || item.option || "",
     qty: Number(item.qty ?? item.quantity ?? 1),
     price: Number(item.price) || 0,
   }));
@@ -127,7 +127,7 @@ function OrderModal({ order, onClose, onStatusChange }) {
                   <div>
                     <strong style={{ color: "#141414", fontWeight: 500 }}>{item.name}</strong>
                     <div className="adm-muted">
-                      Qty {item.qty} × {formatINR(item.price)}
+                      {item.variant ? `${item.variant} · ` : ""}Qty {item.qty} × {formatINR(item.price)}
                     </div>
                   </div>
                   <strong>{formatINR(item.qty * item.price)}</strong>
@@ -156,23 +156,32 @@ function OrderModal({ order, onClose, onStatusChange }) {
 }
 
 export default function Orders() {
-  const [orders, setOrders] = useState(() => readOrders());
+  const { tenantId, activeTenant, isPlatform } = useAdmin();
+  const [orders, setOrders] = useState([]);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [activeId, setActiveId] = useState(null);
   const [toast, setToast] = useState("");
   const toastTimer = useRef(null);
 
+  const storeName = activeTenant?.name || "this tenant";
+  const isVelora = tenantId === STOREFRONT_TENANT_ID;
+
   useEffect(() => {
-    const sync = () => setOrders(readOrders());
-    window.addEventListener("veloraOrdersUpdated", sync);
-    window.addEventListener("storage", sync);
+    const load = () => setOrders(tenantId ? getTenantOrders(tenantId) : []);
+    load();
+    setQuery("");
+    setStatusFilter("all");
+    setActiveId(null);
+    window.addEventListener(ORDERS_EVENT, load);
+    window.addEventListener("storage", load);
     return () => {
-      window.removeEventListener("veloraOrdersUpdated", sync);
-      window.removeEventListener("storage", sync);
-      window.clearTimeout(toastTimer.current);
+      window.removeEventListener(ORDERS_EVENT, load);
+      window.removeEventListener("storage", load);
     };
-  }, []);
+  }, [tenantId]);
+
+  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
   const showToast = (message) => {
     setToast(message);
@@ -205,10 +214,17 @@ export default function Orders() {
 
   const activeOrder = activeId ? orders.find((order) => order.id === activeId) : null;
 
+  if (!tenantId) {
+    return <TenantRequired moduleName="Orders" />;
+  }
+
   const updateStatus = (id, status) => {
-    const next = orders.map((order) => (order.id === id ? { ...order, status } : order));
-    writeOrders(next);
-    setOrders(next);
+    const result = updateTenantOrderStatus(tenantId, id, status);
+    if (!result.ok) {
+      showToast(result.error || "Could not update the order");
+      return;
+    }
+    setOrders(getTenantOrders(tenantId));
     showToast(`${id} marked as ${status}`);
   };
 
@@ -217,7 +233,12 @@ export default function Orders() {
       <div className="adm-page-head">
         <div>
           <h2>Orders</h2>
-          <p>Orders placed from the Velora storefront appear here automatically.</p>
+          <p>
+            {isVelora
+              ? "Orders placed from the Velora storefront appear here automatically."
+              : `Orders placed with ${storeName}. Only this tenant's orders are loaded here.`}
+            {isPlatform ? " Platform admin viewing this tenant scope." : ""}
+          </p>
         </div>
       </div>
 
@@ -304,7 +325,11 @@ export default function Orders() {
           <div className="adm-empty">
             <FiTruck aria-hidden="true" />
             <strong>No orders found</strong>
-            <p>Try a different search or status filter.</p>
+            <p>
+              {orders.length === 0
+                ? `No orders have been placed with ${storeName} yet.`
+                : "Try a different search or status filter."}
+            </p>
           </div>
         ) : (
           <div className="adm-table-wrap">
@@ -339,7 +364,9 @@ export default function Orders() {
                           </div>
                         </div>
                       </td>
-                      <td className="adm-col-optional">{qty} {qty === 1 ? "item" : "items"}</td>
+                      <td className="adm-col-optional">
+                        {qty} {qty === 1 ? "item" : "items"}
+                      </td>
                       <td className="adm-col-optional">{order.payment || "—"}</td>
                       <td className="adm-num" style={{ fontWeight: 600 }}>
                         {formatINR(order.total)}
